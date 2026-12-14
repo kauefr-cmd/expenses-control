@@ -61,10 +61,13 @@ class VariableExpenseForm
 
                 TextInput::make('installments')
                     ->label('Parcelas')
-                    ->numeric()
+                    ->helperText('Cria uma conta por mês, com este valor em cada parcela.')
+                    ->integer()
                     ->default(1)
                     ->minValue(1)
-                    ->live(),
+                    ->maxValue(60)
+                    ->required()
+                    ->visibleOn('create'),
             ]);
     }
 }

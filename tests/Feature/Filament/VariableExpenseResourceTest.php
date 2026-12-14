@@ -2,14 +2,17 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Actions\CreateVariableExpenseInstallments;
 use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Resources\VariableExpenses\Pages\CreateVariableExpense;
+use App\Filament\Expenses\Resources\VariableExpenses\Pages\EditVariableExpense;
 use App\Filament\Expenses\Resources\VariableExpenses\VariableExpenseResource;
 use App\Models\Category;
 use App\Models\VariableExpense;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\ActsAsPanelUser;
 use Tests\TestCase;
 
@@ -123,5 +126,82 @@ class VariableExpenseResourceTest extends TestCase
             ]);
 
         $this->assertSame(0, VariableExpense::count());
+    }
+
+    /**
+     * @return array<string, array{mixed, string}>
+     */
+    public static function invalidInstallments(): array
+    {
+        return [
+            'vazio' => [null, 'required'],
+            'zero' => [0, 'min'],
+            'acima de 60' => [61, 'max'],
+            'decimal' => ['2.5', 'integer'],
+        ];
+    }
+
+    #[DataProvider('invalidInstallments')]
+    public function test_installments_are_validated_on_create(mixed $installments, string $rule): void
+    {
+        Livewire::test(CreateVariableExpense::class)
+            ->fillForm($this->formData(['installments' => $installments]))
+            ->call('create')
+            ->assertHasFormErrors(['installments' => $rule]);
+
+        $this->assertSame(0, VariableExpense::count());
+    }
+
+    public function test_sixty_installments_are_accepted(): void
+    {
+        Livewire::test(CreateVariableExpense::class)
+            ->fillForm($this->formData(['installments' => 60]))
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(60, VariableExpense::count());
+    }
+
+    public function test_installments_field_is_only_shown_when_creating(): void
+    {
+        $expense = VariableExpense::factory()->create();
+
+        Livewire::test(CreateVariableExpense::class)
+            ->assertFormFieldVisible('installments');
+
+        Livewire::test(EditVariableExpense::class, ['record' => $expense->getRouteKey()])
+            ->assertFormFieldHidden('installments');
+    }
+
+    public function test_editing_an_installment_keeps_the_installment_plan(): void
+    {
+        $first = app(CreateVariableExpenseInstallments::class)->handle([
+            ...$this->formData(['installments' => 3]),
+            'month' => DueMonthly::November,
+            'status' => ExpenseStatus::Pending,
+        ]);
+
+        $second = VariableExpense::query()
+            ->where('installment_group_id', $first->id)
+            ->where('current_installment', 2)
+            ->sole();
+
+        Livewire::test(EditVariableExpense::class, ['record' => $second->getRouteKey()])
+            ->fillForm([
+                'name' => 'Geladeira (parcela renegociada)',
+                'amount' => '500.00',
+                'installments' => 10,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $second->refresh();
+
+        $this->assertSame('Geladeira (parcela renegociada)', $second->name);
+        $this->assertSame('500.00', $second->amount);
+        $this->assertSame(3, $second->installments);
+        $this->assertSame(2, $second->current_installment);
+        $this->assertSame(3, VariableExpense::where('installment_group_id', $first->id)->count());
+        $this->assertSame([3], VariableExpense::pluck('installments')->unique()->values()->all());
     }
 }
