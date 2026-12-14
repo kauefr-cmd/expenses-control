@@ -33,8 +33,8 @@ class HasPeriodTest extends TestCase
     #[DataProvider('periodModels')]
     public function test_for_period_returns_only_records_of_the_given_month_and_year(string $model): void
     {
-        $march = DueMonthly::from('March');
-        $april = DueMonthly::from('April');
+        $march = DueMonthly::March;
+        $april = DueMonthly::April;
 
         $expected = $model::factory()->forPeriod($march, 2026)->create();
         $model::factory()->forPeriod($april, 2026)->create();
@@ -49,7 +49,7 @@ class HasPeriodTest extends TestCase
     #[DataProvider('periodModels')]
     public function test_for_period_accepts_raw_filter_values(string $model): void
     {
-        $expected = $model::factory()->forPeriod(DueMonthly::from('May'), 2026)->create();
+        $expected = $model::factory()->forPeriod(DueMonthly::May, 2026)->create();
 
         $this->assertEquals([$expected->id], $model::forPeriod('May', '2026')->pluck('id')->all());
     }

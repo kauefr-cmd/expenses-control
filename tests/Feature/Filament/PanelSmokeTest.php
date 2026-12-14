@@ -37,7 +37,7 @@ class PanelSmokeTest extends TestCase
 
         $this->actingAsPanelUser();
 
-        $this->currentMonth = DueMonthly::from(now()->format('F'));
+        $this->currentMonth = DueMonthly::current();
     }
 
     public function test_category_pages_render(): void
@@ -93,9 +93,9 @@ class PanelSmokeTest extends TestCase
     public function test_dashboard_widgets_render_for_the_selected_period(): void
     {
         $period = ['month' => 'March', 'year' => '2025'];
-        MonthlyBudget::factory()->forPeriod(DueMonthly::from('March'), 2025)->create(['budget_amount' => 5000]);
-        MonthlyBudget::factory()->forPeriod(DueMonthly::from('March'), 2026)->create(['budget_amount' => 7000]);
-        FixedExpense::factory()->forPeriod(DueMonthly::from('March'), 2025)->create(['amount' => 1200]);
+        MonthlyBudget::factory()->forPeriod(DueMonthly::March, 2025)->create(['budget_amount' => 5000]);
+        MonthlyBudget::factory()->forPeriod(DueMonthly::March, 2026)->create(['budget_amount' => 7000]);
+        FixedExpense::factory()->forPeriod(DueMonthly::March, 2025)->create(['amount' => 1200]);
 
         Livewire::test(StatsOverview::class, ['pageFilters' => $period])
             ->assertOk()

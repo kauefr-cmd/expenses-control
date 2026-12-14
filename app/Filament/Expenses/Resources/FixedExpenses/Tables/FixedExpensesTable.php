@@ -57,7 +57,7 @@ class FixedExpensesTable
                 SelectFilter::make('month')
                     ->label('Mês')
                     ->options(DueMonthly::class)
-                    ->default(DueMonthly::from(now()->format('F'))->value),
+                    ->default(DueMonthly::current()->value),
             ])
             ->recordActions([
                 Action::make('toggle_status')

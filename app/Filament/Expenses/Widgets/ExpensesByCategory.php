@@ -16,7 +16,7 @@ class ExpensesByCategory extends ChartWidget
 
     protected function getData(): array
     {
-        $month = $this->filters['month'] ?? DueMonthly::from(now()->format('F'))->value;
+        $month = $this->filters['month'] ?? DueMonthly::current()->value;
         $year = $this->filters['year'] ?? now()->year;
 
         $fixed = FixedExpense::with('category')

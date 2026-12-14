@@ -44,7 +44,7 @@ class VariableExpenseForm
                 Select::make('month')
                     ->label('Mês')
                     ->options(DueMonthly::class)
-                    ->default(DueMonthly::from(now()->format('F')))
+                    ->default(DueMonthly::current()->value)
                     ->required(),
 
                 TextInput::make('year')

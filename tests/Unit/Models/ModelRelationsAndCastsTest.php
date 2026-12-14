@@ -28,8 +28,8 @@ class ModelRelationsAndCastsTest extends TestCase
     public function test_template_has_many_fixed_expenses(): void
     {
         $template = FixedExpenseTemplate::factory()->create();
-        FixedExpense::factory()->forPeriod(DueMonthly::from('January'), 2026)->for($template, 'template')->create();
-        FixedExpense::factory()->forPeriod(DueMonthly::from('February'), 2026)->for($template, 'template')->create();
+        FixedExpense::factory()->forPeriod(DueMonthly::January, 2026)->for($template, 'template')->create();
+        FixedExpense::factory()->forPeriod(DueMonthly::February, 2026)->for($template, 'template')->create();
 
         $this->assertCount(2, $template->fixedExpenses);
     }
@@ -60,7 +60,7 @@ class ModelRelationsAndCastsTest extends TestCase
 
         $this->assertSame('1200.50', $expense->amount);
         $this->assertSame(10, $expense->due_day);
-        $this->assertSame(DueMonthly::from('July'), $expense->month);
+        $this->assertSame(DueMonthly::July, $expense->month);
         $this->assertSame(2026, $expense->year);
         $this->assertSame(ExpenseStatus::Paid, $expense->status);
         $this->assertTrue($expense->active);
@@ -80,7 +80,7 @@ class ModelRelationsAndCastsTest extends TestCase
         $this->assertSame('99.90', $expense->amount);
         $this->assertSame(3, $expense->installments);
         $this->assertSame(2, $expense->current_installment);
-        $this->assertSame(DueMonthly::from('August'), $expense->month);
+        $this->assertSame(DueMonthly::August, $expense->month);
         $this->assertSame(2026, $expense->year);
         $this->assertSame(ExpenseStatus::Overdue, $expense->status);
     }
@@ -94,7 +94,7 @@ class ModelRelationsAndCastsTest extends TestCase
         $this->assertFalse($template->active);
         $this->assertSame(ExpenseStatus::Pending, $template->status);
         $this->assertSame('5000.00', $budget->budget_amount);
-        $this->assertSame(DueMonthly::from('May'), $budget->month);
+        $this->assertSame(DueMonthly::May, $budget->month);
         $this->assertSame(2026, $budget->year);
     }
 }

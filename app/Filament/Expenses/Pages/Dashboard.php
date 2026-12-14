@@ -21,7 +21,7 @@ class Dashboard extends BaseDashboard
     public function mount(): void
     {
         $this->filters = [
-            'month' => DueMonthly::from(now()->format('F'))->value,
+            'month' => DueMonthly::current()->value,
             'year'  => (string) now()->year,
         ];
     }
@@ -37,7 +37,7 @@ class Dashboard extends BaseDashboard
                             ->options(collect(DueMonthly::cases())
                                 ->mapWithKeys(fn($case) => [$case->value => $case->getLabel()])
                             )
-                            ->default(DueMonthly::from(now()->format('F'))->value),
+                            ->default(DueMonthly::current()->value),
 
                         Select::make('year')
                             ->label('Ano')

@@ -18,18 +18,11 @@ class MonthlyEvolution extends ChartWidget
     {
         $year = $this->filters['year'] ?? now()->year;
 
-        $monthMap = [
-            1  => 'January', 2  => 'February', 3  => 'March',
-            4  => 'April',   5  => 'May',       6  => 'June',
-            7  => 'July',    8  => 'August',    9  => 'September',
-            10 => 'October', 11 => 'November',  12 => 'December',
-        ];
-
         $months = collect(range(1, 12));
 
-        $fixed = $months->map(fn ($m) => FixedExpense::forPeriod($monthMap[$m], $year)->sum('amount'));
+        $fixed = $months->map(fn ($m) => FixedExpense::forPeriod(DueMonthly::fromNumber($m), $year)->sum('amount'));
 
-        $variable = $months->map(fn ($m) => VariableExpense::forPeriod($monthMap[$m], $year)->sum('amount'));
+        $variable = $months->map(fn ($m) => VariableExpense::forPeriod(DueMonthly::fromNumber($m), $year)->sum('amount'));
 
         $labels = $months->map(fn($m) =>
         now()->setMonth($m)->translatedFormat('M')

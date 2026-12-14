@@ -22,7 +22,7 @@ class ExpensesSeeder extends Seeder
         ])->map(fn($name) => Category::create(['name' => $name]));
 
         // Orçamento (salário) dos últimos 3 meses
-        foreach ([DueMonthly::february, DueMonthly::march, DueMonthly::april] as $month) {
+        foreach ([DueMonthly::February, DueMonthly::March, DueMonthly::April] as $month) {
             MonthlyBudget::create([
                 'month'         => $month,
                 'year'          => 2026,
@@ -51,7 +51,7 @@ class ExpensesSeeder extends Seeder
         }
 
         // Instâncias mensais (meses 2, 3 e 4 de 2026)
-        foreach ([DueMonthly::february, DueMonthly::march, DueMonthly::april] as $month) {
+        foreach ([DueMonthly::February, DueMonthly::March, DueMonthly::April] as $month) {
             foreach (FixedExpenseTemplate::all() as $template) {
                 FixedExpense::create([
                     'fixed_expense_template_id' => $template->id,
@@ -62,19 +62,19 @@ class ExpensesSeeder extends Seeder
                     'month'       => $month,
                     'year'        => 2026,
                     'active'      => true,
-                    'status'      => $month !== DueMonthly::april ? ExpenseStatus::Paid : ExpenseStatus::Pending,
+                    'status'      => $month !== DueMonthly::April ? ExpenseStatus::Paid : ExpenseStatus::Pending,
                 ]);
             }
         }
 
         // Gastos variáveis
         $variableExpenses = [
-            ['name' => 'Mercado',         'amount' => 450.00, 'due_day' => 5,  'category' => 'Alimentação', 'month' => DueMonthly::april],
-            ['name' => 'Fatura Nubank',   'amount' => 780.00, 'due_day' => 10, 'category' => 'Lazer',       'month' => DueMonthly::april],
-            ['name' => 'Consulta médica', 'amount' => 200.00, 'due_day' => 8,  'category' => 'Saúde',       'month' => DueMonthly::april],
-            ['name' => 'Mercado',         'amount' => 380.00, 'due_day' => 3,  'category' => 'Alimentação', 'month' => DueMonthly::march],
-            ['name' => 'Fatura Nubank',   'amount' => 650.00, 'due_day' => 10, 'category' => 'Lazer',       'month' => DueMonthly::march],
-            ['name' => 'Mercado',         'amount' => 420.00, 'due_day' => 4,  'category' => 'Alimentação', 'month' => DueMonthly::february],
+            ['name' => 'Mercado',         'amount' => 450.00, 'due_day' => 5,  'category' => 'Alimentação', 'month' => DueMonthly::April],
+            ['name' => 'Fatura Nubank',   'amount' => 780.00, 'due_day' => 10, 'category' => 'Lazer',       'month' => DueMonthly::April],
+            ['name' => 'Consulta médica', 'amount' => 200.00, 'due_day' => 8,  'category' => 'Saúde',       'month' => DueMonthly::April],
+            ['name' => 'Mercado',         'amount' => 380.00, 'due_day' => 3,  'category' => 'Alimentação', 'month' => DueMonthly::March],
+            ['name' => 'Fatura Nubank',   'amount' => 650.00, 'due_day' => 10, 'category' => 'Lazer',       'month' => DueMonthly::March],
+            ['name' => 'Mercado',         'amount' => 420.00, 'due_day' => 4,  'category' => 'Alimentação', 'month' => DueMonthly::February],
         ];
 
         foreach ($variableExpenses as $v) {
@@ -87,7 +87,7 @@ class ExpensesSeeder extends Seeder
                 'year'                => 2026,
                 'installments'        => 1,
                 'current_installment' => 1,
-                'status'              => $v['month'] !== DueMonthly::april ? ExpenseStatus::Paid : ExpenseStatus::Pending,
+                'status'              => $v['month'] !== DueMonthly::April ? ExpenseStatus::Paid : ExpenseStatus::Pending,
             ]);
         }
     }

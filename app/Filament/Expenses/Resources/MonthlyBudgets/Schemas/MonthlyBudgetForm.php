@@ -17,7 +17,7 @@ class MonthlyBudgetForm
                     ->label('Mês')
                     ->required()
                     ->options(DueMonthly::class)
-                    ->default(DueMonthly::from(now()->format('F'))->value),
+                    ->default(DueMonthly::current()->value),
 
                 TextInput::make('year')
                     ->label('Ano')

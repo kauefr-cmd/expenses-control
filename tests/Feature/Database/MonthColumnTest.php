@@ -41,18 +41,18 @@ class MonthColumnTest extends TestCase
 
     public function test_month_is_stored_as_the_enum_value(): void
     {
-        $expense = FixedExpense::factory()->forPeriod(DueMonthly::from('December'), 2026)->create();
+        $expense = FixedExpense::factory()->forPeriod(DueMonthly::December, 2026)->create();
 
         $this->assertSame('December', DB::table('fixed_expenses')->where('id', $expense->id)->value('month'));
     }
 
     public function test_a_template_can_only_have_one_fixed_expense_per_period(): void
     {
-        $expense = FixedExpense::factory()->forPeriod(DueMonthly::from('March'), 2026)->create();
+        $expense = FixedExpense::factory()->forPeriod(DueMonthly::March, 2026)->create();
 
         $this->expectException(UniqueConstraintViolationException::class);
 
-        FixedExpense::factory()->forPeriod(DueMonthly::from('March'), 2026)->create([
+        FixedExpense::factory()->forPeriod(DueMonthly::March, 2026)->create([
             'fixed_expense_template_id' => $expense->fixed_expense_template_id,
         ]);
     }
