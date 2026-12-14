@@ -47,6 +47,11 @@ enum DueMonthly: string implements HasLabel
         return array_search($this, self::cases(), true) + 1;
     }
 
+    public function shortLabel(): string
+    {
+        return mb_substr($this->getLabel(), 0, 3);
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

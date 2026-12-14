@@ -65,6 +65,14 @@ class DueMonthlyTest extends TestCase
         $this->assertSame($month, DueMonthly::current());
     }
 
+    public function test_short_labels_are_the_first_three_letters_in_portuguese(): void
+    {
+        $this->assertSame(
+            ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+            array_map(fn (DueMonthly $month): string => $month->shortLabel(), DueMonthly::cases()),
+        );
+    }
+
     public function test_from_number_rejects_values_outside_1_to_12(): void
     {
         foreach ([0, 13, -1] as $invalid) {

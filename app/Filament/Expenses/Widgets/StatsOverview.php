@@ -1,80 +1,66 @@
 <?php
+
 namespace App\Filament\Expenses\Widgets;
 
-use App\Enums\DueMonthly;
-use App\Enums\ExpenseStatus;
-use App\Models\FixedExpense;
-use App\Models\MonthlyBudget;
-use App\Models\VariableExpense;
-use Filament\Widgets\Concerns\InteractsWithPageFilters;
+use App\Filament\Expenses\Widgets\Concerns\InteractsWithPeriodFilters;
+use App\Services\ExpenseSummaryService;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverview extends StatsOverviewWidget
 {
-    use InteractsWithPageFilters;
+    use InteractsWithPeriodFilters;
 
     protected function getStats(): array
     {
-        $month = $this->filters['month'] ?? DueMonthly::current()->value;
-        $year  = $this->filters['year']  ?? now()->year;
+        $summary = app(ExpenseSummaryService::class)
+            ->forPeriod($this->filteredMonth(), $this->filteredYear());
 
-        $salary = MonthlyBudget::forPeriod($month, $year)->sum('budget_amount');
-
-        $fixed = FixedExpense::forPeriod($month, $year)->sum('amount');
-
-        $variable = VariableExpense::forPeriod($month, $year)->sum('amount');
-
-        $pending = FixedExpense::forPeriod($month, $year)
-            ->where('status', ExpenseStatus::Pending->value)->sum('amount')
-            + VariableExpense::forPeriod($month, $year)
-                ->where('status', ExpenseStatus::Pending->value)->sum('amount');
-
-        $paid = FixedExpense::forPeriod($month, $year)
-            ->where('status', ExpenseStatus::Paid->value)->sum('amount')
-            + VariableExpense::forPeriod($month, $year)
-                ->where('status', ExpenseStatus::Paid->value)->sum('amount');
-
-        $total   = $fixed + $variable;
-        $balance = $salary - $total;
+        $total = $summary->total();
+        $balance = $summary->balance();
 
         return [
-            Stat::make('Salário', 'R$ ' . number_format($salary, 2, ',', '.'))
+            Stat::make('Salário', $this->money($summary->salary))
                 ->description('Orçamento do mês')
                 ->descriptionIcon('heroicon-o-arrow-trending-up')
                 ->color('success')
                 ->icon('heroicon-o-banknotes'),
 
-            Stat::make('Gastos Fixos', 'R$ ' . number_format($fixed, 2, ',', '.'))
+            Stat::make('Gastos Fixos', $this->money($summary->fixed))
                 ->description('Contas fixas do mês')
                 ->descriptionIcon('heroicon-o-arrow-trending-down')
                 ->color('warning'),
 
-            Stat::make('Gastos Variáveis', 'R$ ' . number_format($variable, 2, ',', '.'))
+            Stat::make('Gastos Variáveis', $this->money($summary->variable))
                 ->description('Contas variáveis do mês')
                 ->descriptionIcon('heroicon-o-arrow-trending-down')
                 ->color('warning'),
 
-            Stat::make('Total Gasto', 'R$ ' . number_format($total, 2, ',', '.'))
+            Stat::make('Total Gasto', $this->money($total))
                 ->description('Total do mês')
                 ->descriptionIcon('heroicon-o-arrow-trending-down')
                 ->color('danger'),
 
-            Stat::make('Contas Pendentes', 'R$ ' . number_format($pending, 2, ',', '.'))
+            Stat::make('Contas Pendentes', $this->money($summary->pending))
                 ->description('Contas pendentes do mês')
                 ->descriptionIcon('heroicon-o-clock')
                 ->color('warning'),
 
-            Stat::make('Contas Pagas', 'R$ ' . number_format($paid, 2, ',', '.'))
+            Stat::make('Contas Pagas', $this->money($summary->paid))
                 ->description('Contas já pagas do mês')
                 ->descriptionIcon('heroicon-o-check-circle')
                 ->color('success'),
 
-            Stat::make('Saldo', 'R$ ' . number_format($balance, 2, ',', '.'))
+            Stat::make('Saldo', $this->money($balance))
                 ->description($balance >= 0 ? 'Saldo positivo' : 'Saldo negativo')
                 ->descriptionIcon($balance >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down')
                 ->color($balance >= 0 ? 'success' : 'danger')
                 ->icon('heroicon-o-scale'),
         ];
+    }
+
+    private function money(float $value): string
+    {
+        return 'R$ '.number_format($value, 2, ',', '.');
     }
 }
