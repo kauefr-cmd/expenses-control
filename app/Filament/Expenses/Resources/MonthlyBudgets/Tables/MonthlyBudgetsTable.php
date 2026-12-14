@@ -10,6 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class MonthlyBudgetsTable
 {
@@ -19,8 +20,7 @@ class MonthlyBudgetsTable
             ->columns([
                 TextColumn::make('month')
                     ->label('Mês')
-                    ->formatStateUsing(fn ($state) => $state->getLabel())
-                    ->sortable(),
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByPeriod($direction)),
 
                 TextColumn::make('year')
                     ->label('Ano')

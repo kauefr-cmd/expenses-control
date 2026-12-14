@@ -11,6 +11,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class VariableExpensesTable
 {
@@ -38,14 +39,11 @@ class VariableExpensesTable
 
                 TextColumn::make('month')
                     ->label('Mês')
-                    ->getStateUsing(fn($record) => $record->month->getLabel())
-                    ->sortable(),
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByPeriod($direction)),
 
                 TextColumn::make('status')
                     ->label('Status')
-                    ->badge()
-                    ->color(fn($state) => $state->getColor())
-                    ->formatStateUsing(fn($state) => $state->getLabel()),
+                    ->badge(),
 
                 TextColumn::make('current_installment')
                     ->label('Parcela')

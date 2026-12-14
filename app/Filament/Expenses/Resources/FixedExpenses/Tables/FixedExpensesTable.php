@@ -12,6 +12,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class FixedExpensesTable
 {
@@ -43,14 +44,11 @@ class FixedExpensesTable
 
                 TextColumn::make('month')
                     ->label('Mês')
-                    ->getStateUsing(fn($record) => $record->month->getLabel())
-                    ->sortable(),
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByPeriod($direction)),
 
                 TextColumn::make('status')
                     ->label('Status')
-                    ->getStateUsing(fn($record) => $record->status->getLabel())
-                    ->badge()
-                    ->color(fn($record) => $record->status->getColor()),
+                    ->badge(),
             ])
             ->filters([
                 SelectFilter::make('month')

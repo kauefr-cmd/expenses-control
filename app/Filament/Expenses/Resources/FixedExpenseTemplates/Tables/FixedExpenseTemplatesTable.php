@@ -39,9 +39,8 @@ class FixedExpenseTemplatesTable
                     ->boolean(),
 
                 TextColumn::make('status')
-                    ->badge()
-                    ->color(fn($state) => $state->getColor())
-                    ->formatStateUsing(fn($state) => $state->getLabel()),
+                    ->label('Status')
+                    ->badge(),
             ])
             ->filters([
                 //

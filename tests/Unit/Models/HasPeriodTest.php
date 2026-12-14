@@ -53,4 +53,32 @@ class HasPeriodTest extends TestCase
 
         $this->assertEquals([$expected->id], $model::forPeriod('May', '2026')->pluck('id')->all());
     }
+
+    /**
+     * @param  class-string<Model>  $model
+     */
+    #[DataProvider('periodModels')]
+    public function test_order_by_period_sorts_by_year_then_calendar_month(string $model): void
+    {
+        $april = $model::factory()->forPeriod(DueMonthly::April, 2026)->create();
+        $december2025 = $model::factory()->forPeriod(DueMonthly::December, 2025)->create();
+        $august = $model::factory()->forPeriod(DueMonthly::August, 2026)->create();
+        $january = $model::factory()->forPeriod(DueMonthly::January, 2026)->create();
+
+        $chronological = [$december2025->id, $january->id, $april->id, $august->id];
+
+        $this->assertSame($chronological, $model::orderByPeriod()->pluck('id')->all());
+        $this->assertSame(array_reverse($chronological), $model::orderByPeriod('desc')->pluck('id')->all());
+    }
+
+    public function test_order_by_period_ignores_an_invalid_direction(): void
+    {
+        $march = FixedExpense::factory()->forPeriod(DueMonthly::March, 2026)->create();
+        $february = FixedExpense::factory()->forPeriod(DueMonthly::February, 2026)->create();
+
+        $this->assertSame(
+            [$february->id, $march->id],
+            FixedExpense::orderByPeriod('asc; drop table fixed_expenses')->pluck('id')->all(),
+        );
+    }
 }
