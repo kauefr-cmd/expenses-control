@@ -15,8 +15,13 @@ trait InteractsWithPeriodFilters
 
     protected function filteredMonth(): DueMonthly
     {
-        return DueMonthly::tryFrom((string) ($this->pageFilters['month'] ?? ''))
-            ?? DueMonthly::current();
+        $month = $this->pageFilters['month'] ?? null;
+
+        if ($month instanceof DueMonthly) {
+            return $month;
+        }
+
+        return DueMonthly::tryFrom((string) $month) ?? DueMonthly::current();
     }
 
     protected function filteredYear(): int

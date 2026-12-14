@@ -2,14 +2,13 @@
 
 namespace App\Filament\Expenses\Resources\VariableExpenses\Tables;
 
-use App\Enums\DueMonthly;
 use App\Filament\Expenses\Actions\ToggleStatusAction;
+use App\Filament\Expenses\Support\PeriodFilters;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -55,10 +54,8 @@ class VariableExpensesTable
             ])
 
             ->filters([
-                SelectFilter::make('month')
-                    ->label('Mês')
-                    ->options(DueMonthly::class)
-                    ->default(DueMonthly::current()->value),
+                PeriodFilters::month(),
+                PeriodFilters::year(),
             ])
 
             ->recordActions([

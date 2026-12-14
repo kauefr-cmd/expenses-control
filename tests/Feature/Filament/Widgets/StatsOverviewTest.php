@@ -52,6 +52,14 @@ class StatsOverviewTest extends TestCase
             ]);
     }
 
+    public function test_accepts_the_month_filter_as_an_enum(): void
+    {
+        $this->seedMarch2025();
+
+        Livewire::test(StatsOverview::class, ['pageFilters' => ['month' => DueMonthly::March, 'year' => 2025]])
+            ->assertSee('R$ 6.000,00');
+    }
+
     public function test_uses_the_current_month_without_filters(): void
     {
         $this->seedMarch2025();

@@ -2,51 +2,27 @@
 
 namespace App\Filament\Expenses\Pages;
 
-use App\Filament\Expenses\Support\FormFields;
 use App\Actions\GenerateMonthlyFixedExpenses;
+use App\Enums\DueMonthly;
+use App\Filament\Expenses\Support\FormFields;
+use App\Filament\Expenses\Support\PeriodFilters;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
-use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\Select;
-use App\Enums\DueMonthly;
+use Filament\Schemas\Schema;
 
 class Dashboard extends BaseDashboard
 {
     use HasFiltersForm;
 
-    public function mount(): void
-    {
-        $this->filters = [
-            'month' => DueMonthly::current()->value,
-            'year'  => (string) now()->year,
-        ];
-    }
-
     public function filtersForm(Schema $schema): Schema
     {
         return $schema
-            ->schema([
+            ->components([
                 Section::make()
-                    ->schema([
-                        Select::make('month')
-                            ->label('Mês')
-                            ->options(collect(DueMonthly::cases())
-                                ->mapWithKeys(fn($case) => [$case->value => $case->getLabel()])
-                            )
-                            ->default(DueMonthly::current()->value),
-
-                        Select::make('year')
-                            ->label('Ano')
-                            ->options(function () {
-                                $currentYear = now()->year;
-                                return collect(range($currentYear - 2, $currentYear + 1))
-                                    ->mapWithKeys(fn($year) => [$year => $year]);
-                            })
-                            ->default(now()->year)
-                            ->required(),
-                    ])
+                    ->schema(PeriodFilters::fields())
                     ->columns(2),
             ]);
     }
