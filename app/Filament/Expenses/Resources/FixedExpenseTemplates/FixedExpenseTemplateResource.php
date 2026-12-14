@@ -24,7 +24,9 @@ class FixedExpenseTemplateResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?string $modelLabel = 'Gastos Fixos';
+    protected static ?string $modelLabel = 'Gasto fixo';
+
+    protected static ?string $pluralModelLabel = 'Gastos fixos';
 
     public static function form(Schema $schema): Schema
     {

@@ -22,9 +22,9 @@ class VariableExpenseResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?string $modelLabel = 'Conta Variável';
+    protected static ?string $modelLabel = 'Conta variável';
 
-    protected static ?string $pluralModelLabel = 'Contas Variáveis';
+    protected static ?string $pluralModelLabel = 'Contas variáveis';
 
     public static function form(Schema $schema): Schema
     {

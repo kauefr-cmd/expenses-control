@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class MonthlyBudgetResource extends Resource
 {
@@ -20,11 +21,22 @@ class MonthlyBudgetResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?string $recordTitleAttribute = 'budget_amount';
+    protected static ?string $recordTitleAttribute = 'month';
+
+    protected static bool $isGloballySearchable = false;
 
     protected static ?string $modelLabel = 'Salário';
 
     protected static ?string $pluralModelLabel = 'Salários';
+
+    public static function getRecordTitle(?Model $record): string
+    {
+        if (! $record instanceof MonthlyBudget) {
+            return static::getModelLabel();
+        }
+
+        return "{$record->month->getLabel()} de {$record->year}";
+    }
 
     public static function form(Schema $schema): Schema
     {
