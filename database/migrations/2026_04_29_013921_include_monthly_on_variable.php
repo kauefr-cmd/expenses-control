@@ -28,7 +28,14 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('variable_expenses', function (Blueprint $table) {
-            //
+            $table->dropColumn([
+                'installments',
+                'current_installment',
+                'installment_group_id',
+                'month',
+                'year',
+                'status',
+            ]);
         });
     }
 };

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        schema::create('fixed_expense_templates', function (Blueprint $table) {
+        Schema::create('fixed_expense_templates', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->decimal('amount', 10, 2);
@@ -28,6 +28,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::withoutForeignKeyConstraints(
+            fn () => Schema::dropIfExists('fixed_expense_templates'),
+        );
     }
 };

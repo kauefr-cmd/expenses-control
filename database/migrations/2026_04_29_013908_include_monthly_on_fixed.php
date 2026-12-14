@@ -26,7 +26,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('fixed_expenses', function (Blueprint $table) {
-            //
+            $table->dropConstrainedForeignId('fixed_expense_template_id');
+            $table->dropColumn(['month', 'year', 'status']);
         });
     }
 };
