@@ -19,28 +19,22 @@ class StatsOverview extends StatsOverviewWidget
         $month = $this->filters['month'] ?? DueMonthly::from(now()->format('F'))->value;
         $year  = $this->filters['year']  ?? now()->year;
 
-        $salary = MonthlyBudget::where('month', $month)
-            ->where('year', $year)
-            ->sum('budget_amount');
+        $salary = MonthlyBudget::forPeriod($month, $year)->sum('budget_amount');
 
-        $fixed = FixedExpense::where('month', $month)
-            ->where('year', $year)
-            ->sum('amount');
+        $fixed = FixedExpense::forPeriod($month, $year)->sum('amount');
 
-        $variable = VariableExpense::where('month', $month)
-            ->where('year', $year)
-            ->sum('amount');
+        $variable = VariableExpense::forPeriod($month, $year)->sum('amount');
 
-        $pending = FixedExpense::where('month', $month)->where('year', $year)
-                    ->where('status', ExpenseStatus::Pending->value)->sum('amount')
-              + VariableExpense::where('month', $month)->where('year', $year)
-                    ->where('status', ExpenseStatus::Pending->value)->sum('amount');
-        
-        $paid = FixedExpense::where('month', $month)->where('year', $year)
-                    ->where('status', ExpenseStatus::Paid->value)->sum('amount')
-              + VariableExpense::where('month', $month)->where('year', $year)
-                    ->where('status', ExpenseStatus::Paid->value)->sum('amount');
-        
+        $pending = FixedExpense::forPeriod($month, $year)
+            ->where('status', ExpenseStatus::Pending->value)->sum('amount')
+            + VariableExpense::forPeriod($month, $year)
+                ->where('status', ExpenseStatus::Pending->value)->sum('amount');
+
+        $paid = FixedExpense::forPeriod($month, $year)
+            ->where('status', ExpenseStatus::Paid->value)->sum('amount')
+            + VariableExpense::forPeriod($month, $year)
+                ->where('status', ExpenseStatus::Paid->value)->sum('amount');
+
         $total   = $fixed + $variable;
         $balance = $salary - $total;
 

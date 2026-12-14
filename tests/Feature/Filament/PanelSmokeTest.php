@@ -8,12 +8,16 @@ use App\Filament\Expenses\Resources\FixedExpenses\FixedExpenseResource;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\FixedExpenseTemplateResource;
 use App\Filament\Expenses\Resources\MonthlyBudgets\MonthlyBudgetResource;
 use App\Filament\Expenses\Resources\VariableExpenses\VariableExpenseResource;
+use App\Filament\Expenses\Widgets\ExpensesByCategory;
+use App\Filament\Expenses\Widgets\MonthlyEvolution;
+use App\Filament\Expenses\Widgets\StatsOverview;
 use App\Models\Category;
 use App\Models\FixedExpense;
 use App\Models\FixedExpenseTemplate;
 use App\Models\MonthlyBudget;
 use App\Models\VariableExpense;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\Concerns\ActsAsPanelUser;
 use Tests\TestCase;
 
@@ -84,5 +88,22 @@ class PanelSmokeTest extends TestCase
         $this->get(MonthlyBudgetResource::getUrl('index'))->assertOk()->assertSee($this->currentMonth->getLabel());
         $this->get(MonthlyBudgetResource::getUrl('create'))->assertOk();
         $this->get(MonthlyBudgetResource::getUrl('edit', ['record' => $budget]))->assertOk();
+    }
+
+    public function test_dashboard_widgets_render_for_the_selected_period(): void
+    {
+        $period = ['month' => 'March', 'year' => '2025'];
+        MonthlyBudget::factory()->forPeriod(DueMonthly::from('March'), 2025)->create(['budget_amount' => 5000]);
+        MonthlyBudget::factory()->forPeriod(DueMonthly::from('March'), 2026)->create(['budget_amount' => 7000]);
+        FixedExpense::factory()->forPeriod(DueMonthly::from('March'), 2025)->create(['amount' => 1200]);
+
+        Livewire::test(StatsOverview::class, ['pageFilters' => $period])
+            ->assertOk()
+            ->assertSee('R$ 5.000,00')
+            ->assertSee('R$ 1.200,00')
+            ->assertDontSee('R$ 7.000,00');
+
+        Livewire::test(ExpensesByCategory::class, ['pageFilters' => $period])->assertOk();
+        Livewire::test(MonthlyEvolution::class, ['pageFilters' => $period])->assertOk();
     }
 }

@@ -20,15 +20,13 @@ class ExpensesByCategory extends ChartWidget
         $year = $this->filters['year'] ?? now()->year;
 
         $fixed = FixedExpense::with('category')
-            ->where('month', $month)
-            ->where('year', $year)
+            ->forPeriod($month, $year)
             ->get()
             ->groupBy('category.name')
             ->map(fn($items) => $items->sum('amount'));
 
         $variable = VariableExpense::with('category')
-            ->where('month', $month)
-            ->where('year', $year)
+            ->forPeriod($month, $year)
             ->get()
             ->groupBy('category.name')
             ->map(fn($items) => $items->sum('amount'));

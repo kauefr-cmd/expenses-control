@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
+use App\Models\Concerns\HasPeriod;
 use Database\Factories\FixedExpenseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,19 +15,41 @@ class FixedExpense extends Model
     /** @use HasFactory<FixedExpenseFactory> */
     use HasFactory;
 
+    use HasPeriod;
+
     protected $fillable = [
         'name', 'amount', 'due_day', 'category_id',
-        'active', 'year', 'status', 'month', 'fixed_expense_template_id'
+        'active', 'year', 'status', 'month', 'fixed_expense_template_id',
     ];
 
-    protected $casts = [
-        'month' => DueMonthly::class,
-        'status' => ExpenseStatus::class,
-        'active' => 'boolean'
-    ];
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'amount' => 'decimal:2',
+            'due_day' => 'integer',
+            'month' => DueMonthly::class,
+            'year' => 'integer',
+            'status' => ExpenseStatus::class,
+            'active' => 'boolean',
+        ];
+    }
 
+    /**
+     * @return BelongsTo<Category, $this>
+     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsTo<FixedExpenseTemplate, $this>
+     */
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(FixedExpenseTemplate::class, 'fixed_expense_template_id');
     }
 }
