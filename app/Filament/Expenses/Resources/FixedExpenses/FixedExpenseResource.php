@@ -2,7 +2,6 @@
 
 namespace App\Filament\Expenses\Resources\FixedExpenses;
 
-use App\Filament\Expenses\Resources\FixedExpenses\Pages\CreateFixedExpense;
 use App\Filament\Expenses\Resources\FixedExpenses\Pages\EditFixedExpense;
 use App\Filament\Expenses\Resources\FixedExpenses\Pages\ListFixedExpenses;
 use App\Filament\Expenses\Resources\FixedExpenses\Schemas\FixedExpenseForm;
@@ -25,6 +24,15 @@ class FixedExpenseResource extends Resource
     protected static ?string $modelLabel = 'Conta fixa mensal';
 
     protected static ?string $pluralModelLabel = 'Contas fixas mensais';
+
+    /**
+     * Contas fixas mensais nascem dos gastos fixos, pela ação
+     * "Gerar despesas do mês" do dashboard; não há cadastro avulso.
+     */
+    public static function canCreate(): bool
+    {
+        return false;
+    }
 
     public static function form(Schema $schema): Schema
     {
