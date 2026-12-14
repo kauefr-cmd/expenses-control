@@ -19,13 +19,13 @@ class ExpensesSeeder extends Seeder
         $categories = collect([
             'Moradia', 'Alimentação', 'Transporte',
             'Saúde', 'Lazer', 'Educação',
-        ])->map(fn($name) => Category::create(['name' => $name]));
+        ])->map(fn ($name) => Category::create(['name' => $name]));
 
         // Orçamento (salário) dos últimos 3 meses
         foreach ([DueMonthly::February, DueMonthly::March, DueMonthly::April] as $month) {
             MonthlyBudget::create([
-                'month'         => $month,
-                'year'          => 2026,
+                'month' => $month,
+                'year' => 2026,
                 'budget_amount' => 5000.00,
             ]);
         }
@@ -41,12 +41,12 @@ class ExpensesSeeder extends Seeder
 
         foreach ($templates as $t) {
             FixedExpenseTemplate::create([
-                'name'        => $t['name'],
-                'amount'      => $t['amount'],
-                'due_day'     => $t['due_day'],
+                'name' => $t['name'],
+                'amount' => $t['amount'],
+                'due_day' => $t['due_day'],
                 'category_id' => $categories->firstWhere('name', $t['category'])->id,
-                'active'      => true,
-                'status'      => ExpenseStatus::Pending,
+                'active' => true,
+                'status' => ExpenseStatus::Pending,
             ]);
         }
 
@@ -55,14 +55,14 @@ class ExpensesSeeder extends Seeder
             foreach (FixedExpenseTemplate::all() as $template) {
                 FixedExpense::create([
                     'fixed_expense_template_id' => $template->id,
-                    'name'        => $template->name,
-                    'amount'      => $template->amount,
+                    'name' => $template->name,
+                    'amount' => $template->amount,
                     'category_id' => $template->category_id,
-                    'due_day'     => $template->due_day,
-                    'month'       => $month,
-                    'year'        => 2026,
-                    'active'      => true,
-                    'status'      => $month !== DueMonthly::April ? ExpenseStatus::Paid : ExpenseStatus::Pending,
+                    'due_day' => $template->due_day,
+                    'month' => $month,
+                    'year' => 2026,
+                    'active' => true,
+                    'status' => $month !== DueMonthly::April ? ExpenseStatus::Paid : ExpenseStatus::Pending,
                 ]);
             }
         }
@@ -79,15 +79,15 @@ class ExpensesSeeder extends Seeder
 
         foreach ($variableExpenses as $v) {
             VariableExpense::create([
-                'name'                => $v['name'],
-                'amount'              => $v['amount'],
-                'due_day'             => $v['due_day'],
-                'category_id'         => $categories->firstWhere('name', $v['category'])->id,
-                'month'               => $v['month'],
-                'year'                => 2026,
-                'installments'        => 1,
+                'name' => $v['name'],
+                'amount' => $v['amount'],
+                'due_day' => $v['due_day'],
+                'category_id' => $categories->firstWhere('name', $v['category'])->id,
+                'month' => $v['month'],
+                'year' => 2026,
+                'installments' => 1,
                 'current_installment' => 1,
-                'status'              => $v['month'] !== DueMonthly::April ? ExpenseStatus::Paid : ExpenseStatus::Pending,
+                'status' => $v['month'] !== DueMonthly::April ? ExpenseStatus::Paid : ExpenseStatus::Pending,
             ]);
         }
     }

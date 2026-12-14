@@ -7,6 +7,7 @@ use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Resources\VariableExpenses\Pages\CreateVariableExpense;
 use App\Filament\Expenses\Resources\VariableExpenses\Pages\EditVariableExpense;
+use App\Filament\Expenses\Resources\VariableExpenses\Pages\ListVariableExpenses;
 use App\Filament\Expenses\Resources\VariableExpenses\VariableExpenseResource;
 use App\Models\Category;
 use App\Models\VariableExpense;
@@ -203,5 +204,18 @@ class VariableExpenseResourceTest extends TestCase
         $this->assertSame(2, $second->current_installment);
         $this->assertSame(3, VariableExpense::where('installment_group_id', $first->id)->count());
         $this->assertSame([3], VariableExpense::pluck('installments')->unique()->values()->all());
+    }
+
+    public function test_list_shows_the_installment_number_only_for_installment_plans(): void
+    {
+        $single = VariableExpense::factory()->forPeriod(DueMonthly::November, 2026)->create();
+        $installment = VariableExpense::factory()->forPeriod(DueMonthly::November, 2026)->create([
+            'installments' => 3,
+            'current_installment' => 2,
+        ]);
+
+        Livewire::test(ListVariableExpenses::class)
+            ->assertTableColumnFormattedStateSet('current_installment', '-', $single)
+            ->assertTableColumnFormattedStateSet('current_installment', '2/3', $installment);
     }
 }

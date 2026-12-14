@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ExpenseStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,7 +19,7 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained();
             $table->tinyInteger('due_day');
             $table->boolean('active')->default(true);
-            $table->string('status')->default(\App\Enums\ExpenseStatus::Pending->value);
+            $table->string('status')->default(ExpenseStatus::Pending->value);
             $table->timestamps();
         });
     }

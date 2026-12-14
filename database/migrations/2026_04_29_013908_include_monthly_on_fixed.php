@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ExpenseStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,9 +14,9 @@ return new class extends Migration
     {
         Schema::table('fixed_expenses', function (Blueprint $table) {
             $table->foreignId('fixed_expense_template_id')->constrained();
-             $table->tinyInteger('month');
-             $table->year('year');
-             $table->string('status')->default(\App\Enums\ExpenseStatus::Pending->value);
+            $table->tinyInteger('month');
+            $table->year('year');
+            $table->string('status')->default(ExpenseStatus::Pending->value);
 
         });
     }

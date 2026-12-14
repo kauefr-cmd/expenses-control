@@ -4,6 +4,7 @@ namespace App\Filament\Expenses\Resources\VariableExpenses\Tables;
 
 use App\Filament\Expenses\Actions\ToggleStatusAction;
 use App\Filament\Expenses\Support\PeriodFilters;
+use App\Models\VariableExpense;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -46,18 +47,14 @@ class VariableExpensesTable
 
                 TextColumn::make('current_installment')
                     ->label('Parcela')
-                    ->formatStateUsing(fn($state, $record) =>
-                    $record->installments > 1
+                    ->formatStateUsing(fn (int $state, VariableExpense $record): string => $record->installments > 1
                         ? "{$state}/{$record->installments}"
-                        : '-'
-                    ),
+                        : '-'),
             ])
-
             ->filters([
                 PeriodFilters::month(),
                 PeriodFilters::year(),
             ])
-
             ->recordActions([
                 ToggleStatusAction::make(),
                 EditAction::make(),
