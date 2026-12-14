@@ -3,8 +3,7 @@
 namespace App\Filament\Expenses\Resources\VariableExpenses\Tables;
 
 use App\Enums\DueMonthly;
-use App\Enums\ExpenseStatus;
-use Filament\Actions\Action;
+use App\Filament\Expenses\Actions\ToggleStatusAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -65,22 +64,7 @@ class VariableExpensesTable
             ])
 
             ->recordActions([
-                Action::make('toggle_status')
-                    ->label(fn($record) => $record->status->getLabel())
-                    ->color(fn($record) => $record->status->getColor())
-                    ->icon(fn($record) => match($record->status) {
-                        ExpenseStatus::Pending => 'heroicon-o-clock',
-                        ExpenseStatus::Paid    => 'heroicon-o-check-circle',
-                        ExpenseStatus::Overdue => 'heroicon-o-x-circle',
-                    })
-                    ->action(fn($record) => $record->update([
-                        'status' => match($record->status) {
-                            ExpenseStatus::Pending => ExpenseStatus::Paid,
-                            ExpenseStatus::Paid    => ExpenseStatus::Pending,
-                            ExpenseStatus::Overdue => ExpenseStatus::Paid,
-                        }
-                    ]))
-                    ->button(),
+                ToggleStatusAction::make(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])
