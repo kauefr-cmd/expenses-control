@@ -25,6 +25,7 @@ class ExpenseSummaryService
             variable: $variable['total'],
             pending: round($fixed['pending'] + $variable['pending'], 2),
             paid: round($fixed['paid'] + $variable['paid'], 2),
+            overdue: round($fixed['overdue'] + $variable['overdue'], 2),
         );
     }
 
@@ -71,7 +72,7 @@ class ExpenseSummaryService
 
     /**
      * @param  Builder<FixedExpense>|Builder<VariableExpense>  $query
-     * @return array{total: float, pending: float, paid: float}
+     * @return array{total: float, pending: float, paid: float, overdue: float}
      */
     private function totalsByStatus(Builder $query, DueMonthly $month, int $year): array
     {
@@ -81,12 +82,14 @@ class ExpenseSummaryService
             ->selectRaw('coalesce(sum(amount), 0) as total')
             ->selectRaw('coalesce(sum(case when status = ? then amount else 0 end), 0) as pending', [ExpenseStatus::Pending->value])
             ->selectRaw('coalesce(sum(case when status = ? then amount else 0 end), 0) as paid', [ExpenseStatus::Paid->value])
+            ->selectRaw('coalesce(sum(case when status = ? then amount else 0 end), 0) as overdue', [ExpenseStatus::Overdue->value])
             ->first();
 
         return [
             'total' => $this->money($totals->total),
             'pending' => $this->money($totals->pending),
             'paid' => $this->money($totals->paid),
+            'overdue' => $this->money($totals->overdue),
         ];
     }
 

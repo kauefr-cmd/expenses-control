@@ -58,6 +58,8 @@ class ExpenseSummaryServiceTest extends TestCase
         $this->assertSame(2900.0, $summary->balance());
         $this->assertSame(500.5, $summary->pending);
         $this->assertSame(1500.1, $summary->paid);
+        $this->assertSame(99.4, $summary->overdue);
+        $this->assertSame($summary->total(), round($summary->pending + $summary->paid + $summary->overdue, 2));
     }
 
     public function test_period_summary_only_counts_the_requested_month_and_year(): void
@@ -85,6 +87,7 @@ class ExpenseSummaryServiceTest extends TestCase
         $this->assertSame(0.0, $summary->total());
         $this->assertSame(0.0, $summary->pending);
         $this->assertSame(0.0, $summary->paid);
+        $this->assertSame(0.0, $summary->overdue);
         $this->assertSame(0.0, $summary->balance());
     }
 

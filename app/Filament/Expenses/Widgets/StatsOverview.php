@@ -46,6 +46,11 @@ class StatsOverview extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-o-clock')
                 ->color('warning'),
 
+            Stat::make('Contas Atrasadas', $this->money($summary->overdue))
+                ->description('Contas vencidas e não pagas')
+                ->descriptionIcon('heroicon-o-exclamation-triangle')
+                ->color('danger'),
+
             Stat::make('Contas Pagas', $this->money($summary->paid))
                 ->description('Contas já pagas do mês')
                 ->descriptionIcon('heroicon-o-check-circle')

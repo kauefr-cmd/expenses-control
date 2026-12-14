@@ -10,6 +10,7 @@ final readonly class PeriodSummary
         public float $variable,
         public float $pending,
         public float $paid,
+        public float $overdue,
     ) {}
 
     public function total(): float

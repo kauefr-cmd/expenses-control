@@ -34,6 +34,7 @@ class StatsOverviewTest extends TestCase
         FixedExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Paid)->create(['amount' => 2000]);
         FixedExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Pending)->create(['amount' => 500.50]);
         VariableExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Pending)->create(['amount' => 1234.56]);
+        VariableExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Overdue)->create(['amount' => 99.90]);
     }
 
     public function test_shows_the_totals_of_the_filtered_period(): void
@@ -44,11 +45,12 @@ class StatsOverviewTest extends TestCase
             ->assertSeeInOrder([
                 'Salário', 'R$ 6.000,00',
                 'Gastos Fixos', 'R$ 2.500,50',
-                'Gastos Variáveis', 'R$ 1.234,56',
-                'Total Gasto', 'R$ 3.735,06',
+                'Gastos Variáveis', 'R$ 1.334,46',
+                'Total Gasto', 'R$ 3.834,96',
                 'Contas Pendentes', 'R$ 1.735,06',
+                'Contas Atrasadas', 'R$ 99,90', 'Contas vencidas e não pagas',
                 'Contas Pagas', 'R$ 2.000,00',
-                'Saldo', 'R$ 2.264,94', 'Saldo positivo',
+                'Saldo', 'R$ 2.165,04', 'Saldo positivo',
             ]);
     }
 
