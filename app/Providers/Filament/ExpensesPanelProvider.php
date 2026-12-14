@@ -2,10 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Expenses\Pages\Dashboard;
 use App\Filament\Expenses\Widgets\ExpensesByCategory;
 use App\Filament\Expenses\Widgets\MonthlyEvolution;
-use App\Filament\Expenses\Widgets\PaidBills;
-use App\Filament\Expenses\Widgets\PendingBills;
+use App\Filament\Expenses\Widgets\StatsOverview;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -13,8 +13,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use App\Filament\Expenses\Pages\Dashboard;
-use App\Filament\Expenses\Widgets\StatsOverview;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,6 +25,7 @@ class ExpensesPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         return $panel
+            ->default()
             ->id('expenses')
             ->path('expenses')
             ->login()
@@ -43,7 +42,6 @@ class ExpensesPanelProvider extends PanelProvider
                 StatsOverview::class,
                 ExpensesByCategory::class,
                 MonthlyEvolution::class,
-
             ])
             ->middleware([
                 EncryptCookies::class,
