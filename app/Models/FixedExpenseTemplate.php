@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Enums\ExpenseStatus;
+use App\Models\Contracts\CanBeInUse;
 use Database\Factories\FixedExpenseTemplateFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class FixedExpenseTemplate extends Model
+class FixedExpenseTemplate extends Model implements CanBeInUse
 {
     /** @use HasFactory<FixedExpenseTemplateFactory> */
     use HasFactory;
@@ -46,5 +47,13 @@ class FixedExpenseTemplate extends Model
     public function fixedExpenses(): HasMany
     {
         return $this->hasMany(FixedExpense::class);
+    }
+
+    /**
+     * Em uso quando já gerou alguma conta fixa mensal.
+     */
+    public function isInUse(): bool
+    {
+        return $this->fixedExpenses()->exists();
     }
 }

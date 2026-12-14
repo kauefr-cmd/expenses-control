@@ -2,8 +2,8 @@
 
 namespace App\Filament\Expenses\Resources\FixedExpenseTemplates\Pages;
 
+use App\Filament\Expenses\Actions\DeleteUnlessInUseAction;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\FixedExpenseTemplateResource;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditFixedExpenseTemplate extends EditRecord
@@ -13,7 +13,8 @@ class EditFixedExpenseTemplate extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            DeleteUnlessInUseAction::make()
+                ->inUseMessage(FixedExpenseTemplateResource::IN_USE_MESSAGE),
         ];
     }
 

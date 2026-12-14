@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class CategoryResource extends Resource
 {
+    public const IN_USE_MESSAGE = 'Há gastos fixos ou contas nesta categoria. Mude a categoria deles antes de excluir.';
+
     protected static ?string $model = Category::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;

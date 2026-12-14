@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Contracts\CanBeInUse;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Category extends Model
+class Category extends Model implements CanBeInUse
 {
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
@@ -36,5 +37,16 @@ class Category extends Model
     public function fixedExpenseTemplates(): HasMany
     {
         return $this->hasMany(FixedExpenseTemplate::class);
+    }
+
+    /**
+     * Em uso quando algum gasto fixo, conta fixa ou conta variável
+     * pertence à categoria.
+     */
+    public function isInUse(): bool
+    {
+        return $this->fixedExpenseTemplates()->exists()
+            || $this->fixedExpenses()->exists()
+            || $this->variableExpenses()->exists();
     }
 }

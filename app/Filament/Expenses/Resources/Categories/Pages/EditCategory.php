@@ -2,8 +2,8 @@
 
 namespace App\Filament\Expenses\Resources\Categories\Pages;
 
+use App\Filament\Expenses\Actions\DeleteUnlessInUseAction;
 use App\Filament\Expenses\Resources\Categories\CategoryResource;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditCategory extends EditRecord
@@ -13,7 +13,8 @@ class EditCategory extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            DeleteUnlessInUseAction::make()
+                ->inUseMessage(CategoryResource::IN_USE_MESSAGE),
         ];
     }
 

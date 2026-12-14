@@ -2,9 +2,10 @@
 
 namespace App\Filament\Expenses\Resources\FixedExpenseTemplates\Tables;
 
+use App\Filament\Expenses\Actions\DeleteUnlessInUseAction;
+use App\Filament\Expenses\Actions\DeleteUnlessInUseBulkAction;
+use App\Filament\Expenses\Resources\FixedExpenseTemplates\FixedExpenseTemplateResource;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -47,11 +48,15 @@ class FixedExpenseTemplatesTable
             ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteUnlessInUseAction::make()
+                    ->inUseMessage(FixedExpenseTemplateResource::IN_USE_MESSAGE),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteUnlessInUseBulkAction::make()
+                        ->inUseMessage(fn (int $count): string => $count === 1
+                            ? '1 gasto fixo já gerou contas mensais e não foi excluído.'
+                            : "{$count} gastos fixos já geraram contas mensais e não foram excluídos."),
                 ]),
             ]);
     }

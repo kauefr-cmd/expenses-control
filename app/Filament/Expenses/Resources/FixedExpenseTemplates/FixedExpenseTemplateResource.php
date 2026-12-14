@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class FixedExpenseTemplateResource extends Resource
 {
+    public const IN_USE_MESSAGE = 'Este gasto fixo já gerou contas mensais. Para não gerar novas contas, desative-o.';
+
     protected static ?string $model = FixedExpenseTemplate::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;

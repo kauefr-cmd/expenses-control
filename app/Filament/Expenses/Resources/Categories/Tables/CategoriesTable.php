@@ -2,9 +2,10 @@
 
 namespace App\Filament\Expenses\Resources\Categories\Tables;
 
+use App\Filament\Expenses\Actions\DeleteUnlessInUseAction;
+use App\Filament\Expenses\Actions\DeleteUnlessInUseBulkAction;
+use App\Filament\Expenses\Resources\Categories\CategoryResource;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -25,11 +26,15 @@ class CategoriesTable
             ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteUnlessInUseAction::make()
+                    ->inUseMessage(CategoryResource::IN_USE_MESSAGE),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteUnlessInUseBulkAction::make()
+                        ->inUseMessage(fn (int $count): string => $count === 1
+                            ? '1 categoria está em uso e não foi excluída.'
+                            : "{$count} categorias estão em uso e não foram excluídas."),
                 ]),
             ]);
     }
