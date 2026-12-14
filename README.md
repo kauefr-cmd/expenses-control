@@ -2,7 +2,7 @@
 
 A personal finance management application built with **Laravel 13** and **Filament 5**. It provides an admin-style panel to track monthly income, fixed and variable expenses, recurring bills, and budgets — all visualized through interactive charts and stats.
 
-> **Live demo:** try the app at <http://finance-control.ddns.net/> using the credentials below:
+> **Live demo:** try the app at <https://finance-control.ddns.net/> using the credentials below:
 >
 > ```
 > login:    user@email.com
