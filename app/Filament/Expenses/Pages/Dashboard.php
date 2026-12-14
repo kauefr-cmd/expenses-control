@@ -2,9 +2,7 @@
 
 namespace App\Filament\Expenses\Pages;
 
-use App\Enums\ExpenseStatus;
-use App\Models\FixedExpense;
-use App\Models\FixedExpenseTemplate;
+use App\Actions\GenerateMonthlyFixedExpenses;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
@@ -63,36 +61,26 @@ class Dashboard extends BaseDashboard
                     Select::make('month')
                         ->label('Mês')
                         ->options(DueMonthly::class)
-                        ->default(now()->month),
+                        ->default(DueMonthly::current()->value)
+                        ->required(),
 
                     TextInput::make('year')
                         ->label('Ano')
-                        ->numeric()
+                        ->integer()
+                        ->minValue(2000)
+                        ->maxValue(2100)
                         ->default(now()->year)
                         ->required(),
                 ])
-                ->action(function (array $data){
-                    $templates =FixedExpenseTemplate::where('active', true)->get();
+                ->action(function (array $data, Action $action, GenerateMonthlyFixedExpenses $generate): void {
+                    $created = $generate->handle($data['month'], (int) $data['year']);
 
-                    foreach ($templates as $template) {
-                        FixedExpense::firstOrCreate(
-                          [
-                              'fixed_expense_template_id' => $template->id,
-                              'month' => $data['month'],
-                              'year' => $data['year'],
-                          ],
-                          [
-                              'name' => $template->name,
-                              'amount' => $template->amount,
-                              'category_id' => $template->category_id,
-                              'due_day' => $template->due_day,
-                              'status' => ExpenseStatus::Pending,
-                              'active' => true,
-                          ]
-                        );
-                    }
+                    $action->successNotificationTitle(match ($created) {
+                        0 => 'Nenhuma despesa nova: o mês já estava gerado',
+                        1 => '1 despesa gerada',
+                        default => "{$created} despesas geradas",
+                    });
                 })
-                ->successNotificationTitle('Despesas do mês geradas com sucesso')
                 ->modalHeading('Gerar despesas do mês')
                 ->modalSubmitActionLabel('Gerar Despesas'),
         ];
