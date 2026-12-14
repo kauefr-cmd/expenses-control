@@ -16,7 +16,7 @@ enum ExpenseStatus: string implements HasLabel, HasColor
         return match ($this) {
             self::Pending => 'Pendente',
             self::Paid => 'Pago',
-            self::Overdue => 'atrasado',
+            self::Overdue => 'Atrasado',
         };
     }
 
