@@ -2,8 +2,7 @@
 
 namespace App\Filament\Expenses\Resources\Categories\Schemas;
 
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
+use App\Filament\Expenses\Support\FormFields;
 use Filament\Schemas\Schema;
 
 class CategoryForm
@@ -12,9 +11,7 @@ class CategoryForm
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Nome')
-                    ->required(),
+                FormFields::name(),
             ]);
     }
 }

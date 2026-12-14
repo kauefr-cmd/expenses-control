@@ -4,9 +4,10 @@ namespace App\Filament\Expenses\Resources\VariableExpenses\Schemas;
 
 use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
+use App\Filament\Expenses\Support\FormFields;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
 class VariableExpenseForm
@@ -15,27 +16,16 @@ class VariableExpenseForm
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->label('Nome')
-                    ->required(),
+                FormFields::name(),
 
-                TextInput::make('amount')
-                    ->label('Valor')
-                    ->required()
-                    ->numeric()
-                    ->prefix('R$'),
+                FormFields::money(),
 
                 Select::make('category_id')
                     ->label('Categoria')
                     ->relationship('category', 'name')
                     ->required(),
 
-                TextInput::make('due_day')
-                    ->label('Dia do vencimento')
-                    ->numeric()
-                    ->minValue(1)
-                    ->maxValue(31)
-                    ->required(),
+                FormFields::dueDay(),
 
                 Textarea::make('description')
                     ->label('Descrição')
@@ -47,11 +37,7 @@ class VariableExpenseForm
                     ->default(DueMonthly::current()->value)
                     ->required(),
 
-                TextInput::make('year')
-                    ->label('Ano')
-                    ->numeric()
-                    ->default(now()->year)
-                    ->required(),
+                FormFields::year(),
 
                 Select::make('status')
                     ->label('Status')

@@ -3,8 +3,8 @@
 namespace App\Filament\Expenses\Resources\MonthlyBudgets\Schemas;
 
 use App\Enums\DueMonthly;
+use App\Filament\Expenses\Support\FormFields;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
 class MonthlyBudgetForm
@@ -19,17 +19,9 @@ class MonthlyBudgetForm
                     ->options(DueMonthly::class)
                     ->default(DueMonthly::current()->value),
 
-                TextInput::make('year')
-                    ->label('Ano')
-                    ->required()
-                    ->numeric()
-                    ->default(now()->year),
+                FormFields::year(),
 
-                TextInput::make('budget_amount')
-                    ->label('Valor')
-                    ->required()
-                    ->numeric()
-                    ->prefix('R$'),
+                FormFields::money('budget_amount', minValue: 0),
             ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Expenses\Pages;
 
+use App\Filament\Expenses\Support\FormFields;
 use App\Actions\GenerateMonthlyFixedExpenses;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -9,7 +10,6 @@ use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use App\Enums\DueMonthly;
 
 class Dashboard extends BaseDashboard
@@ -64,13 +64,7 @@ class Dashboard extends BaseDashboard
                         ->default(DueMonthly::current()->value)
                         ->required(),
 
-                    TextInput::make('year')
-                        ->label('Ano')
-                        ->integer()
-                        ->minValue(2000)
-                        ->maxValue(2100)
-                        ->default(now()->year)
-                        ->required(),
+                    FormFields::year(),
                 ])
                 ->action(function (array $data, Action $action, GenerateMonthlyFixedExpenses $generate): void {
                     $created = $generate->handle($data['month'], (int) $data['year']);

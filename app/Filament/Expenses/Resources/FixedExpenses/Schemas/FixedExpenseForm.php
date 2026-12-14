@@ -3,8 +3,8 @@
 namespace App\Filament\Expenses\Resources\FixedExpenses\Schemas;
 
 use App\Enums\ExpenseStatus;
+use App\Filament\Expenses\Support\FormFields;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
@@ -14,23 +14,14 @@ class FixedExpenseForm
     {
         return $schema
             ->components([
-                TextInput::make('amount')
-                    ->label('Valor')
-                    ->required()
-                    ->numeric()
-                    ->prefix('R$'),
+                FormFields::money(),
 
                 Select::make('category_id')
                     ->label('Categoria')
                     ->relationship('category', 'name')
                     ->required(),
 
-                TextInput::make('due_day')
-                    ->label('Dia do vencimento')
-                    ->required()
-                    ->minValue(1)
-                    ->maxValue(31)
-                    ->numeric(),
+                FormFields::dueDay(),
 
                 Select::make('status')
                     ->label('Status')
@@ -39,6 +30,7 @@ class FixedExpenseForm
                     ->required(),
 
                 Toggle::make('active')
+                    ->label('Ativo')
                     ->default(true),
             ]);
     }
