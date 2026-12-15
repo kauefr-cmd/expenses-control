@@ -2,6 +2,7 @@
 
 namespace App\Filament\Expenses\Resources\FixedExpenses;
 
+use App\Filament\Expenses\NavigationGroup;
 use App\Filament\Expenses\Resources\FixedExpenses\Pages\EditFixedExpense;
 use App\Filament\Expenses\Resources\FixedExpenses\Pages\ListFixedExpenses;
 use App\Filament\Expenses\Resources\FixedExpenses\Schemas\FixedExpenseForm;
@@ -12,12 +13,19 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class FixedExpenseResource extends Resource
 {
     protected static ?string $model = FixedExpense::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Month;
+
+    protected static ?int $navigationSort = 1;
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $recordTitleAttribute = 'name';
 

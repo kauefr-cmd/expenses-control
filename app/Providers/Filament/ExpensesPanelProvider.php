@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Expenses\NavigationGroup;
 use App\Filament\Expenses\Pages\Dashboard;
 use App\Filament\Expenses\Widgets\ExpensesByCategory;
 use App\Filament\Expenses\Widgets\MonthlyEvolution;
@@ -28,12 +29,14 @@ class ExpensesPanelProvider extends PanelProvider
             ->default()
             ->id('expenses')
             ->path('expenses')
+            ->brandName('Finance Control')
             ->login()
             ->colors([
                 'primary' => Color::Amber,
             ])
             ->discoverResources(in: app_path('Filament/Expenses/Resources'), for: 'App\Filament\Expenses\Resources')
             ->discoverPages(in: app_path('Filament/Expenses/Pages'), for: 'App\Filament\Expenses\Pages')
+            ->navigationGroups(NavigationGroup::class)
             ->pages([
                 Dashboard::class,
             ])

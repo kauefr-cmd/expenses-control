@@ -2,6 +2,7 @@
 
 namespace App\Filament\Expenses\Resources\FixedExpenseTemplates;
 
+use App\Filament\Expenses\NavigationGroup;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\Pages\CreateFixedExpenseTemplate;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\Pages\EditFixedExpenseTemplate;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\Pages\ListFixedExpenseTemplates;
@@ -13,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class FixedExpenseTemplateResource extends Resource
 {
@@ -20,7 +22,13 @@ class FixedExpenseTemplateResource extends Resource
 
     protected static ?string $model = FixedExpenseTemplate::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPath;
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Records;
+
+    protected static ?int $navigationSort = 1;
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $recordTitleAttribute = 'name';
 

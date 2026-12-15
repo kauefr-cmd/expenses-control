@@ -2,6 +2,7 @@
 
 namespace App\Filament\Expenses\Resources\Categories;
 
+use App\Filament\Expenses\NavigationGroup;
 use App\Filament\Expenses\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Expenses\Resources\Categories\Pages\EditCategory;
 use App\Filament\Expenses\Resources\Categories\Pages\ListCategories;
@@ -13,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class CategoryResource extends Resource
 {
@@ -20,7 +22,13 @@ class CategoryResource extends Resource
 
     protected static ?string $model = Category::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Records;
+
+    protected static ?int $navigationSort = 2;
+
+    protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $recordTitleAttribute = 'name';
 
