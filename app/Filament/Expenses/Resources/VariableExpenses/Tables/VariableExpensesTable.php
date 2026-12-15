@@ -2,6 +2,7 @@
 
 namespace App\Filament\Expenses\Resources\VariableExpenses\Tables;
 
+use App\Filament\Expenses\Actions\MarkAsPaidBulkAction;
 use App\Filament\Expenses\Actions\ToggleStatusAction;
 use App\Filament\Expenses\Support\ExpenseFilters;
 use App\Filament\Expenses\Support\PeriodFilters;
@@ -68,6 +69,7 @@ class VariableExpensesTable
                 DeleteAction::make(),
             ])
             ->toolbarActions([
+                MarkAsPaidBulkAction::make(),
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),

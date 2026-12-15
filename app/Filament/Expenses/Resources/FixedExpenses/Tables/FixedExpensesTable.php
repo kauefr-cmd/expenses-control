@@ -2,6 +2,7 @@
 
 namespace App\Filament\Expenses\Resources\FixedExpenses\Tables;
 
+use App\Filament\Expenses\Actions\MarkAsPaidBulkAction;
 use App\Filament\Expenses\Actions\ToggleStatusAction;
 use App\Filament\Expenses\Support\ExpenseFilters;
 use App\Filament\Expenses\Support\PeriodFilters;
@@ -66,6 +67,7 @@ class FixedExpensesTable
                 DeleteAction::make(),
             ])
             ->toolbarActions([
+                MarkAsPaidBulkAction::make(),
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
