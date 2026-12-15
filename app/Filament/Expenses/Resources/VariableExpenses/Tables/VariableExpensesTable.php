@@ -3,6 +3,7 @@
 namespace App\Filament\Expenses\Resources\VariableExpenses\Tables;
 
 use App\Filament\Expenses\Actions\ToggleStatusAction;
+use App\Filament\Expenses\Support\ExpenseFilters;
 use App\Filament\Expenses\Support\PeriodFilters;
 use App\Models\VariableExpense;
 use Filament\Actions\BulkActionGroup;
@@ -53,10 +54,14 @@ class VariableExpensesTable
                         ? "{$state}/{$record->installments}"
                         : '-'),
             ])
+            ->defaultSort(fn (Builder $query): Builder => $query->orderBy('due_day')->orderBy('name'))
             ->filters([
                 PeriodFilters::month(),
                 PeriodFilters::year(),
+                ExpenseFilters::status(),
+                ExpenseFilters::category(),
             ])
+            ->filtersFormColumns(2)
             ->recordActions([
                 ToggleStatusAction::make(),
                 EditAction::make(),

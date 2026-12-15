@@ -3,6 +3,7 @@
 namespace App\Filament\Expenses\Resources\FixedExpenses\Tables;
 
 use App\Filament\Expenses\Actions\ToggleStatusAction;
+use App\Filament\Expenses\Support\ExpenseFilters;
 use App\Filament\Expenses\Support\PeriodFilters;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -51,10 +52,14 @@ class FixedExpensesTable
                     ->label('Status')
                     ->badge(),
             ])
+            ->defaultSort(fn (Builder $query): Builder => $query->orderBy('due_day')->orderBy('name'))
             ->filters([
                 PeriodFilters::month(),
                 PeriodFilters::year(),
+                ExpenseFilters::status(),
+                ExpenseFilters::category(),
             ])
+            ->filtersFormColumns(2)
             ->recordActions([
                 ToggleStatusAction::make(),
                 EditAction::make(),
