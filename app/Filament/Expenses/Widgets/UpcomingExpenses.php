@@ -4,6 +4,7 @@ namespace App\Filament\Expenses\Widgets;
 
 use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Support\ExpenseColumns;
+use App\Filament\Expenses\Support\Money;
 use App\Models\FixedExpense;
 use App\Models\VariableExpense;
 use App\Services\ExpenseSummaryService;
@@ -12,7 +13,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
-use Illuminate\Support\Number;
 
 class UpcomingExpenses extends TableWidget
 {
@@ -54,7 +54,7 @@ class UpcomingExpenses extends TableWidget
                     ->button()
                     ->requiresConfirmation()
                     ->modalHeading(fn (array $record): string => "Marcar \"{$record['name']}\" como paga?")
-                    ->modalDescription(fn (array $record): string => Number::currency((float) $record['amount'], 'BRL', config('app.locale'))
+                    ->modalDescription(fn (array $record): string => Money::format((float) $record['amount'])
                         .', vencimento em '.$record['due_date']->format('d/m/Y'))
                     ->modalSubmitActionLabel('Marcar como paga')
                     ->successNotificationTitle('Conta marcada como paga')

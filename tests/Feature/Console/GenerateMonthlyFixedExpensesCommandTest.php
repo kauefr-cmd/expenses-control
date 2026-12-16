@@ -5,6 +5,7 @@ namespace Tests\Feature\Console;
 use App\Enums\DueMonthly;
 use App\Models\FixedExpense;
 use App\Models\FixedExpenseTemplate;
+use App\Models\User;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,6 +34,22 @@ class GenerateMonthlyFixedExpensesCommandTest extends TestCase
 
         $this->assertSame(2, FixedExpense::forPeriod(DueMonthly::June, 2026)->count());
         $this->assertSame(2, FixedExpense::count());
+    }
+
+    public function test_generates_every_user_month_and_each_expense_keeps_its_owner(): void
+    {
+        $ana = User::factory()->create();
+        $bruno = User::factory()->create();
+
+        $rent = FixedExpenseTemplate::factory()->create(['user_id' => $ana->id]);
+        $gym = FixedExpenseTemplate::factory()->create(['user_id' => $bruno->id]);
+
+        $this->artisan('expenses:generate-month')
+            ->expectsOutputToContain('2 contas geradas para Junho/2026.')
+            ->assertSuccessful();
+
+        $this->assertSame($ana->id, $rent->fixedExpenses()->sole()->user_id);
+        $this->assertSame($bruno->id, $gym->fixedExpenses()->sole()->user_id);
     }
 
     public function test_running_again_only_reports_that_the_month_was_already_generated(): void

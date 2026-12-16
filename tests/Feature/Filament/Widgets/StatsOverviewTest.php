@@ -32,12 +32,17 @@ class StatsOverviewTest extends TestCase
 
     private function seedMarch2025(): void
     {
+        $today = now();
+        $this->travelTo(now()->setDate(2025, 3, 15));
+
         MonthlyBudget::factory()->forPeriod(DueMonthly::March, 2025)->create(['budget_amount' => 6000]);
 
         FixedExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Paid)->create(['amount' => 2000]);
-        FixedExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Pending)->create(['amount' => 500.50]);
-        VariableExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Pending)->create(['amount' => 1234.56]);
-        VariableExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Overdue)->create(['amount' => 99.90]);
+        FixedExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Pending)->create(['amount' => 500.50, 'due_day' => 20]);
+        VariableExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Pending)->create(['amount' => 1234.56, 'due_day' => 25]);
+        VariableExpense::factory()->forPeriod(DueMonthly::March, 2025)->withStatus(ExpenseStatus::Overdue)->create(['amount' => 99.90, 'due_day' => 5]);
+
+        $this->travelTo($today);
     }
 
     public function test_shows_the_totals_of_the_filtered_period(): void
@@ -83,6 +88,15 @@ class StatsOverviewTest extends TestCase
             ->assertSee('R$ 4.321,00');
     }
 
+    public function test_adds_up_every_income_of_the_month(): void
+    {
+        MonthlyBudget::factory()->forPeriod(DueMonthly::May, 2026)->create(['budget_amount' => 3000]);
+        MonthlyBudget::factory()->forPeriod(DueMonthly::May, 2026)->create(['budget_amount' => 1500.50]);
+
+        Livewire::test(StatsOverview::class)
+            ->assertSeeInOrder(['Salário', 'R$ 4.500,50']);
+    }
+
     public function test_shows_a_negative_balance(): void
     {
         MonthlyBudget::factory()->forPeriod(DueMonthly::May, 2026)->create(['budget_amount' => 100]);
@@ -93,10 +107,6 @@ class StatsOverviewTest extends TestCase
             ->assertSee('Saldo negativo');
     }
 
-    /**
-     * @param  array<string, mixed>  $filters
-     * @return Collection<string, Stat>
-     */
     private function stats(array $filters = []): Collection
     {
         $widget = Livewire::test(StatsOverview::class, ['pageFilters' => $filters])->instance();

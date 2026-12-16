@@ -114,7 +114,7 @@ class ExpenseListFiltersTest extends TestCase
     #[DataProvider('lists')]
     public function test_status_filter_keeps_the_period_filter_and_the_total(string $page, string $model): void
     {
-        $this->expense($model, ['status' => ExpenseStatus::Pending, 'amount' => 100]);
+        $this->expense($model, ['status' => ExpenseStatus::Pending, 'amount' => 100, 'due_day' => 25]);
         $this->expense($model, ['status' => ExpenseStatus::Paid, 'amount' => 30]);
         $model::factory()->forPeriod(DueMonthly::April, 2026)->create(['status' => ExpenseStatus::Pending, 'amount' => 999]);
 

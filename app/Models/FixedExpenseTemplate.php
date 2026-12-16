@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ExpenseStatus;
+use App\Models\Concerns\BelongsToUser;
 use App\Models\Contracts\CanBeInUse;
 use Database\Factories\FixedExpenseTemplateFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,11 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FixedExpenseTemplate extends Model implements CanBeInUse
 {
+    use BelongsToUser;
+
     /** @use HasFactory<FixedExpenseTemplateFactory> */
     use HasFactory;
 
     protected $fillable = [
-        'name', 'amount', 'due_day',
+        'user_id', 'name', 'amount', 'due_day',
         'status', 'category_id', 'active',
     ];
 
@@ -49,9 +52,6 @@ class FixedExpenseTemplate extends Model implements CanBeInUse
         return $this->hasMany(FixedExpense::class);
     }
 
-    /**
-     * Em uso quando já gerou alguma conta fixa mensal.
-     */
     public function isInUse(): bool
     {
         return $this->fixedExpenses()->exists();

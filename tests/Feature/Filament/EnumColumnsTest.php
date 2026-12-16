@@ -60,10 +60,12 @@ class EnumColumnsTest extends TestCase
     #[DataProvider('expensePages')]
     public function test_month_and_status_columns_use_the_enum_labels(string $page, string $model): void
     {
+        $this->travelTo(now()->setDate(2026, 5, 20));
+
         $record = $model::factory()
             ->forPeriod(DueMonthly::current(), now()->year)
             ->withStatus(ExpenseStatus::Overdue)
-            ->create();
+            ->create(['due_day' => 10]);
 
         Livewire::test($page)
             ->assertTableColumnStateSet('month', DueMonthly::current(), $record)

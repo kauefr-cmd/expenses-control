@@ -10,11 +10,6 @@ use Illuminate\Support\Facades\DB;
 class GenerateMonthlyFixedExpenses
 {
     /**
-     * Cria as contas fixas do período a partir dos gastos fixos ativos.
-     *
-     * Contas que já existem para o período são mantidas como estão, então
-     * gerar o mesmo mês de novo só cria as que faltam.
-     *
      * @return int quantidade de contas criadas
      */
     public function handle(DueMonthly $month, int $year): int
@@ -33,6 +28,7 @@ class GenerateMonthlyFixedExpenses
                         'year' => $year,
                     ],
                     [
+                        'user_id' => $template->user_id,
                         'name' => $template->name,
                         'amount' => $template->amount,
                         'category_id' => $template->category_id,

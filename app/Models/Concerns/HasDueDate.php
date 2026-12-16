@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Enums\DueMonthly;
+use App\Enums\ExpenseStatus;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -10,6 +11,24 @@ use Illuminate\Database\Eloquent\Builder;
 
 trait HasDueDate
 {
+    protected static function bootHasDueDate(): void
+    {
+        static::saving(function (self $expense): void {
+            $expense->syncOverdueStatus();
+        });
+    }
+
+    public function syncOverdueStatus(?CarbonInterface $today = null): void
+    {
+        if (! in_array($this->status, [ExpenseStatus::Pending, ExpenseStatus::Overdue], true)) {
+            return;
+        }
+
+        $this->status = $this->daysUntilDue($today) < 0
+            ? ExpenseStatus::Overdue
+            : ExpenseStatus::Pending;
+    }
+
     public function dueDate(): CarbonImmutable
     {
         $firstDay = CarbonImmutable::create($this->year, $this->month->number(), 1);

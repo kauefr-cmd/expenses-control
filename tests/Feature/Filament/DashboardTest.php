@@ -3,6 +3,7 @@
 namespace Tests\Feature\Filament;
 
 use App\Enums\DueMonthly;
+use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Pages\Dashboard;
 use App\Filament\Expenses\Widgets\BudgetUsage;
 use App\Filament\Expenses\Widgets\ExpensesByCategory;
@@ -11,6 +12,7 @@ use App\Filament\Expenses\Widgets\StatsOverview;
 use App\Filament\Expenses\Widgets\UpcomingExpenses;
 use App\Models\FixedExpense;
 use App\Models\FixedExpenseTemplate;
+use App\Models\MonthlyBudget;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -46,6 +48,28 @@ class DashboardTest extends TestCase
             [StatsOverview::class, BudgetUsage::class, UpcomingExpenses::class, ExpensesByCategory::class, MonthlyEvolution::class],
             array_values(Filament::getCurrentPanel()->getWidgets()),
         );
+    }
+
+    public function test_expenses_generated_after_their_due_day_are_overdue_in_every_widget(): void
+    {
+        MonthlyBudget::factory()->forPeriod(DueMonthly::May, 2026)->create(['budget_amount' => 5000]);
+        FixedExpenseTemplate::factory()->create(['name' => 'Aluguel', 'amount' => 1200, 'due_day' => 10]);
+        FixedExpenseTemplate::factory()->create(['name' => 'Spotify', 'amount' => 22, 'due_day' => 25]);
+
+        Livewire::test(Dashboard::class)->callAction('generate_month');
+
+        $rent = FixedExpense::query()->where('name', 'Aluguel')->sole();
+        $this->assertSame(ExpenseStatus::Overdue, $rent->status);
+
+        Livewire::test(UpcomingExpenses::class)
+            ->assertTableColumnHasDescription('due_date', 'Atrasada há 10 dias', UpcomingExpenses::recordKey($rent));
+
+        Livewire::test(BudgetUsage::class)
+            ->assertSee('Pendente: R$ 22,00')
+            ->assertSee('Atrasado: R$ 1.200,00');
+
+        Livewire::test(StatsOverview::class)
+            ->assertSeeInOrder(['Contas Pendentes', 'R$ 22,00', 'Contas Atrasadas', 'R$ 1.200,00']);
     }
 
     public function test_generate_month_explains_that_the_current_month_is_generated_automatically(): void

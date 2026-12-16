@@ -9,12 +9,6 @@ use Illuminate\Support\Facades\DB;
 class CreateVariableExpenseInstallments
 {
     /**
-     * Cria a conta variável e, quando parcelada, uma linha por parcela nos
-     * meses seguintes, virando o ano quando preciso.
-     *
-     * O valor informado é o de cada parcela. Todas as parcelas compartilham o
-     * installment_group_id, que é o id da primeira.
-     *
      * @param  array<string, mixed>  $data  atributos da conta; month como DueMonthly ou o valor do enum
      * @return VariableExpense a primeira parcela
      */
@@ -37,6 +31,7 @@ class CreateVariableExpenseInstallments
                     'installments' => $installments,
                     'current_installment' => $index + 1,
                     'installment_group_id' => $first?->getKey(),
+                    'user_id' => $first?->user_id ?? $data['user_id'] ?? null,
                     'month' => DueMonthly::fromNumber($monthsFromJanuary % 12 + 1),
                     'year' => $firstYear + intdiv($monthsFromJanuary, 12),
                 ]);

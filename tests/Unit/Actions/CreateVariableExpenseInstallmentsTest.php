@@ -6,6 +6,7 @@ use App\Actions\CreateVariableExpenseInstallments;
 use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
 use App\Models\Category;
+use App\Models\User;
 use App\Models\VariableExpense;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
@@ -15,9 +16,19 @@ class CreateVariableExpenseInstallmentsTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * @param  array<string, mixed>  $overrides
-     */
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(now()->setDate(2026, 1, 10));
+
+        $this->user = User::factory()->create();
+
+        $this->actingAs($this->user);
+    }
+
     private function create(array $overrides = []): VariableExpense
     {
         return app(CreateVariableExpenseInstallments::class)->handle([
@@ -34,9 +45,6 @@ class CreateVariableExpenseInstallmentsTest extends TestCase
         ]);
     }
 
-    /**
-     * @return list<array{string, int, int, int}>
-     */
     private function periods(): array
     {
         return VariableExpense::query()
@@ -152,6 +160,28 @@ class CreateVariableExpenseInstallmentsTest extends TestCase
         $this->assertNotSame($tv->installment_group_id, $phone->installment_group_id);
         $this->assertSame(2, VariableExpense::where('installment_group_id', $tv->id)->count());
         $this->assertSame(2, VariableExpense::where('installment_group_id', $phone->id)->count());
+    }
+
+    public function test_every_installment_belongs_to_the_logged_in_user(): void
+    {
+        $this->create(['installments' => 3]);
+
+        $this->assertSame(
+            [$this->user->id, $this->user->id, $this->user->id],
+            VariableExpense::query()->orderBy('current_installment')->pluck('user_id')->all(),
+        );
+    }
+
+    public function test_installments_keep_the_owner_of_the_first_one_when_it_is_given(): void
+    {
+        $owner = User::factory()->create();
+
+        $this->create(['installments' => 3, 'user_id' => $owner->id]);
+
+        auth()->logout();
+
+        $this->assertSame([$owner->id], VariableExpense::query()->distinct()->pluck('user_id')->all());
+        $this->assertSame(3, VariableExpense::query()->count());
     }
 
     public function test_nothing_is_saved_when_an_installment_fails(): void

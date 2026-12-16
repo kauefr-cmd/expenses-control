@@ -49,7 +49,7 @@ class MarkAsPaidBulkActionTest extends TestCase
         return $model::factory()
             ->forPeriod(DueMonthly::May, 2026)
             ->withStatus($status)
-            ->create();
+            ->create(['due_day' => $status === ExpenseStatus::Overdue ? 10 : 25]);
     }
 
     /**

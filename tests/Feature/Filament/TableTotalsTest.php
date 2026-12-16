@@ -55,6 +55,22 @@ class TableTotalsTest extends TestCase
      * @param  class-string<Model>  $model
      */
     #[DataProvider('lists')]
+    public function test_values_and_total_use_the_brazilian_format_even_with_the_app_in_english(string $page, string $model, string $column): void
+    {
+        $this->assertSame('en', app()->getLocale());
+
+        $record = $model::factory()->forPeriod(DueMonthly::May, 2026)->create([$column => 1200]);
+
+        Livewire::test($page)
+            ->assertTableColumnFormattedStateSet($column, "R\$\u{A0}1.200,00", $record)
+            ->assertDontSee('R$1,200.00');
+    }
+
+    /**
+     * @param  class-string  $page
+     * @param  class-string<Model>  $model
+     */
+    #[DataProvider('lists')]
     public function test_total_adds_the_records_of_the_filtered_period(string $page, string $model, string $column): void
     {
         $this->create($model, $column, 100.50);

@@ -100,8 +100,6 @@ class UpcomingExpensesTest extends TestCase
 
     public function test_shows_the_due_date_highlight_kind_category_and_amount(): void
     {
-        config(['app.locale' => 'pt_BR']);
-
         $category = Category::factory()->create(['name' => 'Moradia']);
         $rent = $this->fixed(20, attributes: ['name' => 'Aluguel', 'amount' => 1500, 'category_id' => $category->id]);
         $installment = $this->variable(23, attributes: [
@@ -151,14 +149,12 @@ class UpcomingExpensesTest extends TestCase
 
     public function test_pay_asks_for_confirmation_with_the_expense_details(): void
     {
-        config(['app.locale' => 'pt_BR']);
-
         $expense = $this->fixed(21, attributes: ['name' => 'Internet', 'amount' => 119.9]);
 
         Livewire::test(UpcomingExpenses::class)
             ->mountAction(TestAction::make('pay')->table(UpcomingExpenses::recordKey($expense)))
             ->assertMountedActionModalSee('Marcar "Internet" como paga?')
-            ->assertMountedActionModalSee("R\$\u{A0}119,90, vencimento em 21/05/2026");
+            ->assertMountedActionModalSee('R$ 119,90, vencimento em 21/05/2026');
 
         $this->assertSame(ExpenseStatus::Pending, $expense->fresh()->status);
     }

@@ -36,13 +36,6 @@ class FormValidationTest extends TestCase
         $this->actingAsPanelUser();
     }
 
-    /**
-     * Envia o formulário da página: "create" nas páginas de criação e
-     * "save" na edição de conta fixa, que não tem página de criação.
-     *
-     * @param  class-string  $page
-     * @param  array<string, mixed>  $data
-     */
     private function submit(string $page, array $data): Testable
     {
         if ($page === EditFixedExpense::class) {
@@ -56,9 +49,6 @@ class FormValidationTest extends TestCase
             ->call('create');
     }
 
-    /**
-     * @return array<string, array{class-string, string, mixed, string}>
-     */
     public static function invalidValues(): array
     {
         $rules = [
@@ -114,9 +104,6 @@ class FormValidationTest extends TestCase
         return $cases;
     }
 
-    /**
-     * @param  class-string  $page
-     */
     #[DataProvider('invalidValues')]
     public function test_rejects_invalid_values(string $page, string $field, mixed $value, string $rule): void
     {
@@ -174,6 +161,19 @@ class FormValidationTest extends TestCase
 
         $this->assertSame([2000, 2100], MonthlyBudget::orderBy('year')->pluck('year')->all());
         $this->assertSame(['0.00'], MonthlyBudget::pluck('budget_amount')->unique()->values()->all());
+    }
+
+    public function test_monthly_budget_accepts_more_than_one_income_in_the_same_month(): void
+    {
+        foreach ([3000, 1500] as $amount) {
+            $this->submit(CreateMonthlyBudget::class, [
+                'month' => DueMonthly::May->value,
+                'year' => 2026,
+                'budget_amount' => $amount,
+            ])->assertHasNoFormErrors();
+        }
+
+        $this->assertSame(2, MonthlyBudget::forPeriod(DueMonthly::May, 2026)->count());
     }
 
     public function test_variable_expense_accepts_the_limits(): void

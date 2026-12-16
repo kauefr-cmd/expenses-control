@@ -33,10 +33,18 @@ class MarkOverdueExpensesTest extends TestCase
      */
     private function expense(string $model, DueMonthly $month, int $year, int $dueDay, ExpenseStatus $status = ExpenseStatus::Pending): Model
     {
-        return $model::factory()
+        $firstDayOfMonth = CarbonImmutable::create($year, $month->number(), 1);
+
+        $this->travelTo($status === ExpenseStatus::Overdue ? $firstDayOfMonth->addMonth() : $firstDayOfMonth);
+
+        $expense = $model::factory()
             ->forPeriod($month, $year)
             ->withStatus($status)
             ->create(['due_day' => $dueDay]);
+
+        $this->travelBack();
+
+        return $expense;
     }
 
     private function markOverdue(int $year, int $month, int $day): int

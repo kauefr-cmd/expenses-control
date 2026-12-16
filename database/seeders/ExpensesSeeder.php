@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\FixedExpense;
 use App\Models\FixedExpenseTemplate;
 use App\Models\MonthlyBudget;
+use App\Models\User;
 use App\Models\VariableExpense;
 use Illuminate\Database\Seeder;
 
@@ -15,22 +16,26 @@ class ExpensesSeeder extends Seeder
 {
     public function run(): void
     {
+        $user = User::query()->orderBy('id')->first()
+            ?? User::factory()->create(['name' => 'Test User', 'email' => 'test@example.com']);
+
+        $owner = ['user_id' => $user->id];
+
         // Categorias
         $categories = collect([
             'Moradia', 'Alimentação', 'Transporte',
             'Saúde', 'Lazer', 'Educação',
-        ])->map(fn ($name) => Category::create(['name' => $name]));
+        ])->map(fn ($name) => Category::create([...$owner, 'name' => $name]));
 
-        // Orçamento (salário) dos últimos 3 meses
         foreach ([DueMonthly::February, DueMonthly::March, DueMonthly::April] as $month) {
             MonthlyBudget::create([
+                ...$owner,
                 'month' => $month,
                 'year' => 2026,
                 'budget_amount' => 5000.00,
             ]);
         }
 
-        // Templates de gastos fixos
         $templates = [
             ['name' => 'Aluguel',    'amount' => 1200.00, 'due_day' => 10, 'category' => 'Moradia'],
             ['name' => 'Internet',   'amount' => 120.00,  'due_day' => 15, 'category' => 'Moradia'],
@@ -41,6 +46,7 @@ class ExpensesSeeder extends Seeder
 
         foreach ($templates as $t) {
             FixedExpenseTemplate::create([
+                ...$owner,
                 'name' => $t['name'],
                 'amount' => $t['amount'],
                 'due_day' => $t['due_day'],
@@ -50,10 +56,10 @@ class ExpensesSeeder extends Seeder
             ]);
         }
 
-        // Instâncias mensais (meses 2, 3 e 4 de 2026)
         foreach ([DueMonthly::February, DueMonthly::March, DueMonthly::April] as $month) {
             foreach (FixedExpenseTemplate::all() as $template) {
                 FixedExpense::create([
+                    ...$owner,
                     'fixed_expense_template_id' => $template->id,
                     'name' => $template->name,
                     'amount' => $template->amount,
@@ -67,7 +73,6 @@ class ExpensesSeeder extends Seeder
             }
         }
 
-        // Gastos variáveis
         $variableExpenses = [
             ['name' => 'Mercado',         'amount' => 450.00, 'due_day' => 5,  'category' => 'Alimentação', 'month' => DueMonthly::April],
             ['name' => 'Fatura Nubank',   'amount' => 780.00, 'due_day' => 10, 'category' => 'Lazer',       'month' => DueMonthly::April],
@@ -79,6 +84,7 @@ class ExpensesSeeder extends Seeder
 
         foreach ($variableExpenses as $v) {
             VariableExpense::create([
+                ...$owner,
                 'name' => $v['name'],
                 'amount' => $v['amount'],
                 'due_day' => $v['due_day'],

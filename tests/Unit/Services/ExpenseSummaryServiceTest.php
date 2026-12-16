@@ -18,6 +18,13 @@ class ExpenseSummaryServiceTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(now()->setDate(2026, 5, 15));
+    }
+
     private function service(): ExpenseSummaryService
     {
         return app(ExpenseSummaryService::class);
@@ -29,7 +36,7 @@ class ExpenseSummaryServiceTest extends TestCase
             ->forPeriod($month, $year)
             ->withStatus($status)
             ->for($category ?? Category::factory())
-            ->create(['amount' => $amount]);
+            ->create(['amount' => $amount, 'due_day' => $status === ExpenseStatus::Overdue ? 1 : 28]);
     }
 
     private function variable(float $amount, ExpenseStatus $status = ExpenseStatus::Pending, DueMonthly $month = DueMonthly::May, int $year = 2026, ?Category $category = null): VariableExpense
@@ -38,7 +45,7 @@ class ExpenseSummaryServiceTest extends TestCase
             ->forPeriod($month, $year)
             ->withStatus($status)
             ->for($category ?? Category::factory())
-            ->create(['amount' => $amount]);
+            ->create(['amount' => $amount, 'due_day' => $status === ExpenseStatus::Overdue ? 1 : 28]);
     }
 
     public function test_period_summary_adds_salary_expenses_and_statuses(): void

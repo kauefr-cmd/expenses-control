@@ -17,6 +17,7 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 
 ## Features
 
+- **Data per user** — each user only sees and changes their own categories, templates, expenses, and salaries. Users are created with `php artisan make:filament-user`; there is no public registration.
 - **Monthly Budget** — register the available budget (income/salary) for each month/year combination.
 - **Categories** — organize expenses by category. A category that still has expenses or templates cannot be deleted; the panel explains why instead of failing.
 - **Fixed Expense Templates** — define the recurring bills you have every month (rent, internet, subscriptions, etc.). A template that already generated expenses cannot be deleted; deactivate it instead.

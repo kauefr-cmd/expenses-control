@@ -33,8 +33,8 @@ class BudgetUsageTest extends TestCase
         MonthlyBudget::factory()->forPeriod(DueMonthly::May, 2026)->create(['budget_amount' => $salary]);
 
         FixedExpense::factory()->forPeriod(DueMonthly::May, 2026)->withStatus(ExpenseStatus::Paid)->create(['amount' => 1500]);
-        FixedExpense::factory()->forPeriod(DueMonthly::May, 2026)->withStatus(ExpenseStatus::Pending)->create(['amount' => 900]);
-        VariableExpense::factory()->forPeriod(DueMonthly::May, 2026)->withStatus(ExpenseStatus::Overdue)->create(['amount' => 600]);
+        FixedExpense::factory()->forPeriod(DueMonthly::May, 2026)->withStatus(ExpenseStatus::Pending)->create(['amount' => 900, 'due_day' => 25]);
+        VariableExpense::factory()->forPeriod(DueMonthly::May, 2026)->withStatus(ExpenseStatus::Overdue)->create(['amount' => 600, 'due_day' => 10]);
     }
 
     public function test_shows_how_much_of_the_salary_is_committed_by_status(): void

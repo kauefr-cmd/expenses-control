@@ -14,6 +14,13 @@ class GenerateMonthlyFixedExpensesTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo(now()->setDate(2026, 1, 10));
+    }
+
     private function generate(DueMonthly $month = DueMonthly::March, int $year = 2026): int
     {
         return app(GenerateMonthlyFixedExpenses::class)->handle($month, $year);
@@ -43,6 +50,20 @@ class GenerateMonthlyFixedExpensesTest extends TestCase
         $this->assertSame(2026, $expense->year);
         $this->assertSame(ExpenseStatus::Pending, $expense->status);
         $this->assertTrue($expense->active);
+    }
+
+    public function test_expenses_already_past_their_due_day_are_generated_as_overdue(): void
+    {
+        FixedExpenseTemplate::factory()->create(['name' => 'Aluguel', 'due_day' => 5]);
+        FixedExpenseTemplate::factory()->create(['name' => 'Internet', 'due_day' => 10]);
+        FixedExpenseTemplate::factory()->create(['name' => 'Academia', 'due_day' => 20]);
+
+        $this->generate(DueMonthly::January, 2026);
+
+        $this->assertSame(
+            ['Academia' => ExpenseStatus::Pending, 'Aluguel' => ExpenseStatus::Overdue, 'Internet' => ExpenseStatus::Pending],
+            FixedExpense::query()->orderBy('name')->get()->mapWithKeys(fn (FixedExpense $expense): array => [$expense->name => $expense->status])->all(),
+        );
     }
 
     public function test_ignores_inactive_templates(): void

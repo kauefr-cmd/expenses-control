@@ -25,11 +25,13 @@ class ToggleStatusActionTest extends TestCase
     {
         parent::setUp();
 
+        $this->travelTo(now()->setDate(2026, 5, 20));
+
         $this->actingAsPanelUser();
     }
 
     /**
-     * @return array<string, array{class-string, class-string<Model>, ExpenseStatus, ExpenseStatus}>
+     * @return array<string, array{class-string, class-string<Model>, int, ExpenseStatus, ExpenseStatus}>
      */
     public static function cases(): array
     {
@@ -39,16 +41,17 @@ class ToggleStatusActionTest extends TestCase
         ];
 
         $transitions = [
-            'pendente -> pago' => [ExpenseStatus::Pending, ExpenseStatus::Paid],
-            'pago -> pendente' => [ExpenseStatus::Paid, ExpenseStatus::Pending],
-            'atrasado -> pago' => [ExpenseStatus::Overdue, ExpenseStatus::Paid],
+            'pendente -> pago' => [25, ExpenseStatus::Pending, ExpenseStatus::Paid],
+            'pago -> pendente' => [25, ExpenseStatus::Paid, ExpenseStatus::Pending],
+            'atrasado -> pago' => [10, ExpenseStatus::Overdue, ExpenseStatus::Paid],
+            'pago já vencida -> atrasado' => [10, ExpenseStatus::Paid, ExpenseStatus::Overdue],
         ];
 
         $cases = [];
 
         foreach ($pages as $pageName => [$page, $model]) {
-            foreach ($transitions as $transitionName => [$from, $to]) {
-                $cases["{$pageName}: {$transitionName}"] = [$page, $model, $from, $to];
+            foreach ($transitions as $transitionName => [$dueDay, $from, $to]) {
+                $cases["{$pageName}: {$transitionName}"] = [$page, $model, $dueDay, $from, $to];
             }
         }
 
@@ -60,12 +63,12 @@ class ToggleStatusActionTest extends TestCase
      * @param  class-string<Model>  $model
      */
     #[DataProvider('cases')]
-    public function test_button_shows_the_current_status_and_toggles_it(string $page, string $model, ExpenseStatus $from, ExpenseStatus $to): void
+    public function test_button_shows_the_current_status_and_toggles_it(string $page, string $model, int $dueDay, ExpenseStatus $from, ExpenseStatus $to): void
     {
         $expense = $model::factory()
             ->forPeriod(DueMonthly::current(), now()->year)
             ->withStatus($from)
-            ->create();
+            ->create(['due_day' => $dueDay]);
 
         $action = TestAction::make('toggle_status')->table($expense);
 

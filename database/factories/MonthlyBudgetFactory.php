@@ -3,12 +3,9 @@
 namespace Database\Factories;
 
 use App\Enums\DueMonthly;
-use App\Models\MonthlyBudget;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<MonthlyBudget>
- */
 class MonthlyBudgetFactory extends Factory
 {
     /**
@@ -17,6 +14,7 @@ class MonthlyBudgetFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => fn () => auth()->id() ?? User::factory(),
             'month' => fake()->randomElement(DueMonthly::cases()),
             'year' => (int) now()->year,
             'budget_amount' => fake()->randomFloat(2, 1000, 10000),
