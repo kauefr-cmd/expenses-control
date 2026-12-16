@@ -37,6 +37,8 @@ class FixedExpensesTable
 
                 ExpenseColumns::dueDate(),
 
+                ExpenseColumns::paidAt(),
+
                 IconColumn::make('active')
                     ->label('Ativo/Inativo')
                     ->boolean(),

@@ -38,6 +38,8 @@ class VariableExpensesTable
 
                 ExpenseColumns::dueDate(),
 
+                ExpenseColumns::paidAt(),
+
                 TextColumn::make('month')
                     ->label('Mês')
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderByPeriod($direction)),

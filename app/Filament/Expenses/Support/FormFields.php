@@ -2,7 +2,12 @@
 
 namespace App\Filament\Expenses\Support;
 
+use App\Enums\ExpenseStatus;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 
 /**
  * Campos repetidos nos formulários do painel, com as mesmas regras de
@@ -57,5 +62,31 @@ final class FormFields
             ->minValue(self::MIN_YEAR)
             ->maxValue(self::MAX_YEAR)
             ->default(now()->year);
+    }
+
+    public static function status(): Select
+    {
+        return Select::make('status')
+            ->label('Status')
+            ->options(ExpenseStatus::class)
+            ->default(ExpenseStatus::Pending)
+            ->required()
+            ->live()
+            ->afterStateUpdated(fn (mixed $state, Set $set) => $set('paid_at', self::isPaid($state) ? today()->toDateString() : null));
+    }
+
+    public static function paidAt(): DatePicker
+    {
+        return DatePicker::make('paid_at')
+            ->label('Pago em')
+            ->native(false)
+            ->displayFormat('d/m/Y')
+            ->maxDate(fn (): string => today()->endOfDay()->toDateTimeString())
+            ->visible(fn (Get $get): bool => self::isPaid($get('status')));
+    }
+
+    private static function isPaid(mixed $status): bool
+    {
+        return $status === ExpenseStatus::Paid || $status === ExpenseStatus::Paid->value;
     }
 }

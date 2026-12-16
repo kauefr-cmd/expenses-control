@@ -7,6 +7,7 @@ use App\Enums\ExpenseStatus;
 use App\Models\Concerns\BelongsToUser;
 use App\Models\Concerns\HasDueDate;
 use App\Models\Concerns\HasPeriod;
+use App\Models\Concerns\TracksPaymentDate;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,11 +19,12 @@ class VariableExpense extends Model
     use HasDueDate;
     use HasFactory;
     use HasPeriod;
+    use TracksPaymentDate;
 
     protected $fillable = [
         'user_id', 'name', 'category_id', 'amount', 'due_day',
         'description', 'installments', 'current_installment',
-        'installment_group_id', 'year', 'month', 'status',
+        'installment_group_id', 'year', 'month', 'status', 'paid_at',
     ];
 
     protected function casts(): array
@@ -35,6 +37,7 @@ class VariableExpense extends Model
             'month' => DueMonthly::class,
             'year' => 'integer',
             'status' => ExpenseStatus::class,
+            'paid_at' => 'date',
         ];
     }
 

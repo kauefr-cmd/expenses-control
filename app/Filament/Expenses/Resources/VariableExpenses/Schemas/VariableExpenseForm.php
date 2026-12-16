@@ -3,7 +3,6 @@
 namespace App\Filament\Expenses\Resources\VariableExpenses\Schemas;
 
 use App\Enums\DueMonthly;
-use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Support\FormFields;
 use App\Models\VariableExpense;
 use Filament\Forms\Components\Select;
@@ -41,11 +40,9 @@ class VariableExpenseForm
 
                 FormFields::year(),
 
-                Select::make('status')
-                    ->label('Status')
-                    ->options(ExpenseStatus::class)
-                    ->default(ExpenseStatus::Pending)
-                    ->required(),
+                FormFields::status(),
+
+                FormFields::paidAt(),
 
                 TextInput::make('installments')
                     ->label('Parcelas')

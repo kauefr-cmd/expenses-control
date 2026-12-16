@@ -24,6 +24,7 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 - **Monthly expense generation** — the fixed expenses of the current month are generated automatically from the active templates on the 1st of each month. A dashboard button generates any other month/year, or adds templates created later in the month. Running it again only creates the ones that are missing.
 - **Fixed Expenses** — month-specific fixed bills, each with a status (`pending`, `paid`, `overdue`) and a due day. They are only created from templates.
 - **Variable Expenses** — one-off or installment-based purchases. An installment plan creates one expense per month (up to 60), rolling over to the next year when needed. When editing an installment, the changes (name, amount, category, description, due day) can be applied to the other installments of the purchase, and the whole purchase can be deleted at once.
+- **Payment date** — marking an expense as paid (status button, bulk action, dashboard, or form) records the day it was paid; the form lets you change it, and the lists show it. Moving an expense out of paid clears the date.
 - **Overdue tracking** — a daily scheduled command marks pending expenses whose due day has passed as `overdue`.
 - **Lists filtered by period** — the fixed expense, variable expense, and budget lists start on the current month and year.
 - **Dashboard with filters** — filter the widgets by month and year:

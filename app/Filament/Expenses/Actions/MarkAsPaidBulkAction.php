@@ -31,7 +31,7 @@ class MarkAsPaidBulkAction extends BulkAction
             $updated = $action->getSelectedRecordsQuery()
                 ->reorder()
                 ->where('status', '!=', ExpenseStatus::Paid)
-                ->update(['status' => ExpenseStatus::Paid]);
+                ->update(['status' => ExpenseStatus::Paid, 'paid_at' => today()]);
 
             $action->successNotificationTitle(match ($updated) {
                 0 => 'As contas selecionadas já estavam pagas',

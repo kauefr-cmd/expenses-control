@@ -7,6 +7,7 @@ use App\Enums\ExpenseStatus;
 use App\Models\Concerns\BelongsToUser;
 use App\Models\Concerns\HasDueDate;
 use App\Models\Concerns\HasPeriod;
+use App\Models\Concerns\TracksPaymentDate;
 use Database\Factories\FixedExpenseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,10 +22,11 @@ class FixedExpense extends Model
     use HasFactory;
 
     use HasPeriod;
+    use TracksPaymentDate;
 
     protected $fillable = [
         'user_id', 'name', 'amount', 'due_day', 'category_id',
-        'active', 'year', 'status', 'month', 'fixed_expense_template_id',
+        'active', 'year', 'status', 'paid_at', 'month', 'fixed_expense_template_id',
     ];
 
     /**
@@ -38,6 +40,7 @@ class FixedExpense extends Model
             'month' => DueMonthly::class,
             'year' => 'integer',
             'status' => ExpenseStatus::class,
+            'paid_at' => 'date',
             'active' => 'boolean',
         ];
     }

@@ -22,6 +22,16 @@ final class ExpenseColumns
             ->searchable();
     }
 
+    public static function paidAt(): TextColumn
+    {
+        return TextColumn::make('paid_at')
+            ->label('Pago em')
+            ->date('d/m/Y')
+            ->placeholder('—')
+            ->sortable()
+            ->toggleable();
+    }
+
     public static function dueDate(): TextColumn
     {
         return TextColumn::make('due_day')

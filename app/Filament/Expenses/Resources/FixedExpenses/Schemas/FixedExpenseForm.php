@@ -2,7 +2,6 @@
 
 namespace App\Filament\Expenses\Resources\FixedExpenses\Schemas;
 
-use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Support\FormFields;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
@@ -23,11 +22,9 @@ class FixedExpenseForm
 
                 FormFields::dueDay(),
 
-                Select::make('status')
-                    ->label('Status')
-                    ->options(ExpenseStatus::class)
-                    ->default(ExpenseStatus::Pending)
-                    ->required(),
+                FormFields::status(),
+
+                FormFields::paidAt(),
 
                 Toggle::make('active')
                     ->label('Ativo')
