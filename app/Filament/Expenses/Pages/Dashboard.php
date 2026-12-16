@@ -52,6 +52,7 @@ class Dashboard extends BaseDashboard
                     });
                 })
                 ->modalHeading('Gerar despesas do mês')
+                ->modalDescription('As contas do mês atual são geradas automaticamente no dia 1º. Use este botão para gerar outro mês ou incluir gastos fixos cadastrados depois.')
                 ->modalSubmitActionLabel('Gerar Despesas'),
         ];
     }

@@ -20,13 +20,14 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 - **Monthly Budget** — register the available budget (income/salary) for each month/year combination.
 - **Categories** — organize expenses by category. A category that still has expenses or templates cannot be deleted; the panel explains why instead of failing.
 - **Fixed Expense Templates** — define the recurring bills you have every month (rent, internet, subscriptions, etc.). A template that already generated expenses cannot be deleted; deactivate it instead.
-- **Monthly expense generation** — with one click on the dashboard, generate the fixed expenses for a given month/year from the active templates. Running it again only creates the ones that are missing.
+- **Monthly expense generation** — the fixed expenses of the current month are generated automatically from the active templates on the 1st of each month. A dashboard button generates any other month/year, or adds templates created later in the month. Running it again only creates the ones that are missing.
 - **Fixed Expenses** — month-specific fixed bills, each with a status (`pending`, `paid`, `overdue`) and a due day. They are only created from templates.
 - **Variable Expenses** — one-off or installment-based purchases. An installment plan creates one expense per month (up to 60), rolling over to the next year when needed.
 - **Overdue tracking** — a daily scheduled command marks pending expenses whose due day has passed as `overdue`.
 - **Lists filtered by period** — the fixed expense, variable expense, and budget lists start on the current month and year.
-- **Dashboard with filters** — filter all widgets by month and year:
+- **Dashboard with filters** — filter the widgets by month and year:
     - **Stats Overview**: salary, fixed total, variable total, total spent, pending, overdue, paid, and remaining balance.
+    - **Upcoming bills**: overdue expenses and those due in the next 7 days, fixed and variable together, each with a button to mark it as paid. It always starts from today and ignores the period filter.
     - **Expenses by Category**: pie chart breaking down spending per category (combining fixed and variable).
     - **Monthly Evolution**: 12-month line chart comparing fixed vs. variable spending across the selected year.
 
@@ -111,15 +112,22 @@ Log in with the user created by `php artisan make:filament-user` (the panel has 
 
 ### Scheduled tasks
 
-Overdue tracking runs through Laravel's scheduler (`expenses:mark-overdue`, every day at 00:10). On the server, add the scheduler to cron:
+Two commands run through Laravel's scheduler, in the application timezone:
+
+- `expenses:generate-month`, on the 1st of each month at 00:05, creates the month's fixed expenses.
+- `expenses:mark-overdue`, every day at 00:10, marks pending expenses past their due day as overdue.
+
+On the server, add the scheduler to cron:
 
 ```
 * * * * * cd /path/to/finance-control && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-You can also run it by hand:
+You can also run them by hand. `expenses:generate-month` takes `--month` (1–12) and `--year` to generate another period:
 
 ```bash
+php artisan expenses:generate-month
+php artisan expenses:generate-month --month=1 --year=2027
 php artisan expenses:mark-overdue
 ```
 
@@ -136,7 +144,7 @@ composer test
 1. **Create your categories** (Food, Housing, Transport, etc.).
 2. **Set a Monthly Budget** for the current month.
 3. **Register Fixed Expense Templates** for your recurring bills.
-4. From the **Dashboard**, click **"Gerar despesas do mês"** to materialize the fixed expenses for the chosen month/year.
+4. The fixed expenses of each month are generated on the 1st. To generate another month, or after registering a new template mid-month, click **"Gerar despesas do mês"** on the **Dashboard**.
 5. **Add Variable Expenses** as they happen (with installment support).
 6. Use the status button in the lists to mark each expense as paid when settled. Expenses past their due day become overdue automatically.
 7. Check the dashboard widgets for an at-a-glance view of your finances.
@@ -146,7 +154,7 @@ composer test
 ```
 app/
 ├── Actions/                     # Month generation, installments, overdue marking
-├── Console/Commands/            # expenses:mark-overdue
+├── Console/Commands/            # expenses:generate-month, expenses:mark-overdue
 ├── Data/                        # PeriodSummary (dashboard totals)
 ├── Enums/                       # DueMonthly, ExpenseStatus
 ├── Filament/Expenses/
@@ -154,7 +162,7 @@ app/
 │   ├── Pages/Dashboard.php      # Filtered dashboard + month-generation action
 │   ├── Resources/               # CRUD for each model
 │   ├── Support/                 # Shared form fields and period filters
-│   └── Widgets/                 # StatsOverview, ExpensesByCategory, MonthlyEvolution
+│   └── Widgets/                 # StatsOverview, UpcomingExpenses, ExpensesByCategory, MonthlyEvolution
 ├── Models/                      # Eloquent models
 ├── Providers/Filament/
 │   └── ExpensesPanelProvider.php

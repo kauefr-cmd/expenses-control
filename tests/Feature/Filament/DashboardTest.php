@@ -34,6 +34,13 @@ class DashboardTest extends TestCase
             ->assertActionHasLabel('generate_month', 'Gerar despesas do mês');
     }
 
+    public function test_generate_month_explains_that_the_current_month_is_generated_automatically(): void
+    {
+        Livewire::test(Dashboard::class)
+            ->mountAction('generate_month')
+            ->assertMountedActionModalSee('As contas do mês atual são geradas automaticamente no dia 1º.');
+    }
+
     public function test_generate_month_form_defaults_to_the_current_month_and_year(): void
     {
         Livewire::test(Dashboard::class)

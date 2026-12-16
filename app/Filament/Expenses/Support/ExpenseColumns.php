@@ -22,7 +22,6 @@ final class ExpenseColumns
             ->description(fn (FixedExpense|VariableExpense $record): ?string => self::dueDescription($record));
     }
 
-
     public static function dueColor(FixedExpense|VariableExpense $record): ?string
     {
         if ($record->status === ExpenseStatus::Paid) {
