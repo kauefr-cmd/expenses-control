@@ -16,8 +16,11 @@ class ExpensesSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::query()->orderBy('id')->first()
-            ?? User::factory()->create(['name' => 'Test User', 'email' => 'test@example.com']);
+        $user = User::factory()->create([
+            'name' => 'Test User',
+            'password' => 'password',
+            'email' => 'test@example.com'
+            ]);
 
         $owner = ['user_id' => $user->id];
 
