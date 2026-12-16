@@ -19,7 +19,7 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 
 - **Data per user** — each user only sees and changes their own categories, templates, expenses, and salaries. Users are created with `php artisan make:filament-user`; there is no public registration.
 - **Monthly Budget** — register the available budget (income/salary) for each month/year combination.
-- **Categories** — organize expenses by category. A category that still has expenses or templates cannot be deleted; the panel explains why instead of failing.
+- **Categories** — organize expenses by category, each with its own color, used in the pie chart and as a colored badge in the lists. A category that still has expenses or templates cannot be deleted; the panel explains why instead of failing.
 - **Fixed Expense Templates** — define the recurring bills you have every month (rent, internet, subscriptions, etc.). A template that already generated expenses cannot be deleted; deactivate it instead.
 - **Monthly expense generation** — the fixed expenses of the current month are generated automatically from the active templates on the 1st of each month. A dashboard button generates any other month/year, or adds templates created later in the month. Running it again only creates the ones that are missing.
 - **Fixed Expenses** — month-specific fixed bills, each with a status (`pending`, `paid`, `overdue`) and a due day. They are only created from templates.
@@ -30,7 +30,7 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
     - **Stats Overview**: salary, fixed total, variable total, total spent, pending, overdue, paid, and remaining balance. Salary and spending cards show the change from the previous month (for example, "+12% em relação a abril"), green when it improved and red when it got worse.
     - **Committed salary**: a bar with the share of the month's salary already taken by expenses, split into paid, pending, and overdue, plus what is left (or how much spending exceeds the salary).
     - **Upcoming bills**: overdue expenses and those due in the next 7 days, fixed and variable together, each with a button to mark it as paid. It always starts from today and ignores the period filter.
-    - **Expenses by Category**: pie chart breaking down spending per category (combining fixed and variable).
+    - **Expenses by Category**: pie chart breaking down spending per category (combining fixed and variable), in each category's color.
     - **Monthly Evolution**: 12-month line chart comparing fixed vs. variable spending across the selected year.
 
 ## Tech Stack

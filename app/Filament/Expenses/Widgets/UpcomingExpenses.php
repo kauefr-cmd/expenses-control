@@ -9,6 +9,7 @@ use App\Models\FixedExpense;
 use App\Models\VariableExpense;
 use App\Services\ExpenseSummaryService;
 use Filament\Actions\Action;
+use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -40,7 +41,9 @@ class UpcomingExpenses extends TableWidget
                     ->description(fn (array $record): string => $record['kind']),
 
                 TextColumn::make('category')
-                    ->label('Categoria'),
+                    ->label('Categoria')
+                    ->badge()
+                    ->color(fn (array $record): array => Color::hex($record['category_color'])),
 
                 TextColumn::make('amount')
                     ->label('Valor')
@@ -82,7 +85,8 @@ class UpcomingExpenses extends TableWidget
                     'due_date' => $expense->dueDate(),
                     'name' => $expense->name,
                     'kind' => self::kind($expense),
-                    'category' => $expense->category?->name,
+                    'category' => $expense->category->name,
+                    'category_color' => $expense->category->color,
                     'amount' => $expense->amount,
                 ],
             ])

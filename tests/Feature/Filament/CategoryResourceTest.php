@@ -6,9 +6,11 @@ use App\Filament\Expenses\Resources\Categories\CategoryResource;
 use App\Filament\Expenses\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Expenses\Resources\Categories\Pages\EditCategory;
 use App\Filament\Expenses\Resources\Categories\Pages\ListCategories;
+use App\Filament\Expenses\Support\CategoryColors;
 use App\Models\Category;
 use App\Models\FixedExpense;
 use App\Models\FixedExpenseTemplate;
+use App\Models\User;
 use App\Models\VariableExpense;
 use Filament\Actions\Testing\TestAction;
 use Filament\Notifications\Notification;
@@ -75,6 +77,66 @@ class CategoryResourceTest extends TestCase
         $this->assertSame('Saúde', Category::sole()->name);
     }
 
+    public function test_a_new_category_suggests_the_next_color_of_the_palette(): void
+    {
+        Livewire::test(CreateCategory::class)
+            ->assertFormSet(['color' => CategoryColors::PALETTE[0]]);
+
+        Category::factory()->count(2)->create();
+        Category::factory()->count(5)->create(['user_id' => User::factory()->create()->id]);
+
+        Livewire::test(CreateCategory::class)
+            ->assertFormSet(['color' => CategoryColors::PALETTE[2]]);
+
+        Category::factory()->count(8)->create();
+
+        Livewire::test(CreateCategory::class)
+            ->assertFormSet(['color' => CategoryColors::PALETTE[0]]);
+    }
+
+    public function test_creates_a_category_with_the_chosen_color(): void
+    {
+        Livewire::test(CreateCategory::class)
+            ->fillForm(['name' => 'Viagem', 'color' => '#14b8a6'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('#14b8a6', Category::sole()->color);
+    }
+
+    /**
+     * @return array<string, array{?string, string}>
+     */
+    public static function invalidColors(): array
+    {
+        return [
+            'vazia' => [null, 'required'],
+            'nome da cor' => ['vermelho', 'regex'],
+            'formato curto' => ['#abc', 'regex'],
+            'com transparência' => ['#14b8a6ff', 'regex'],
+            'sem #' => ['14b8a6', 'regex'],
+        ];
+    }
+
+    #[DataProvider('invalidColors')]
+    public function test_rejects_a_color_outside_the_hex_format(?string $color, string $rule): void
+    {
+        Livewire::test(CreateCategory::class)
+            ->fillForm(['name' => 'Viagem', 'color' => $color])
+            ->call('create')
+            ->assertHasFormErrors(['color' => $rule]);
+
+        $this->assertSame(0, Category::query()->count());
+    }
+
+    public function test_the_list_shows_the_color_of_each_category(): void
+    {
+        $category = Category::factory()->create(['color' => '#ec4899']);
+
+        Livewire::test(ListCategories::class)
+            ->assertTableColumnStateSet('color', '#ec4899', $category);
+    }
+
     public function test_edits_a_category(): void
     {
         $category = Category::factory()->create(['name' => 'Lazer']);
@@ -86,6 +148,19 @@ class CategoryResourceTest extends TestCase
             ->assertRedirect(CategoryResource::getUrl('index'));
 
         $this->assertSame('Lazer e viagens', $category->fresh()->name);
+    }
+
+    public function test_edits_the_color_of_a_category(): void
+    {
+        $category = Category::factory()->create(['color' => '#6366f1']);
+
+        Livewire::test(EditCategory::class, ['record' => $category->getRouteKey()])
+            ->assertFormSet(['color' => '#6366f1'])
+            ->fillForm(['color' => '#f97316'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('#f97316', $category->fresh()->color);
     }
 
     public function test_deletes_an_unused_category_from_the_table(): void

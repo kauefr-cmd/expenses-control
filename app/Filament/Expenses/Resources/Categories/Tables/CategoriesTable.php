@@ -7,6 +7,7 @@ use App\Filament\Expenses\Actions\DeleteUnlessInUseBulkAction;
 use App\Filament\Expenses\Resources\Categories\CategoryResource;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -16,6 +17,9 @@ class CategoriesTable
     {
         return $table
             ->columns([
+                ColorColumn::make('color')
+                    ->label('Cor'),
+
                 TextColumn::make('name')
                     ->label('Nome')
                     ->searchable()

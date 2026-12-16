@@ -33,9 +33,7 @@ class FixedExpensesTable
                     ->sortable()
                     ->summarize(Sum::make('total')->label('Total')->money('BRL')),
 
-                TextColumn::make('category.name')
-                    ->label('Categoria')
-                    ->searchable(),
+                ExpenseColumns::category(),
 
                 ExpenseColumns::dueDate(),
 

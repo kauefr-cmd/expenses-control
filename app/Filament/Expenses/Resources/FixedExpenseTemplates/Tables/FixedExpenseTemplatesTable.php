@@ -5,6 +5,7 @@ namespace App\Filament\Expenses\Resources\FixedExpenseTemplates\Tables;
 use App\Filament\Expenses\Actions\DeleteUnlessInUseAction;
 use App\Filament\Expenses\Actions\DeleteUnlessInUseBulkAction;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\FixedExpenseTemplateResource;
+use App\Filament\Expenses\Support\ExpenseColumns;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
@@ -26,9 +27,7 @@ class FixedExpenseTemplatesTable
                     ->label('Valor')
                     ->sortable(),
 
-                TextColumn::make('category.name')
-                    ->label('Categoria')
-                    ->searchable(),
+                ExpenseColumns::category(),
 
                 TextColumn::make('due_day')
                     ->numeric()

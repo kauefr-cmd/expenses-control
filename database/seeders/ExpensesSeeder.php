@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
+use App\Filament\Expenses\Support\CategoryColors;
 use App\Models\Category;
 use App\Models\FixedExpense;
 use App\Models\FixedExpenseTemplate;
@@ -26,7 +27,7 @@ class ExpensesSeeder extends Seeder
         $categories = collect([
             'Moradia', 'Alimentação', 'Transporte',
             'Saúde', 'Lazer', 'Educação',
-        ])->map(fn ($name) => Category::create([...$owner, 'name' => $name]));
+        ])->map(fn ($name, $index) => Category::create([...$owner, 'name' => $name, 'color' => CategoryColors::forIndex($index)]));
 
         foreach ([DueMonthly::February, DueMonthly::March, DueMonthly::April] as $month) {
             MonthlyBudget::create([

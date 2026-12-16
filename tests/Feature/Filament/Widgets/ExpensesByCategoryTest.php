@@ -30,8 +30,8 @@ class ExpensesByCategoryTest extends TestCase
 
     public function test_shows_the_total_per_category_of_the_filtered_period(): void
     {
-        $housing = Category::factory()->create(['name' => 'Moradia']);
-        $food = Category::factory()->create(['name' => 'Alimentação']);
+        $housing = Category::factory()->create(['name' => 'Moradia', 'color' => '#3b82f6']);
+        $food = Category::factory()->create(['name' => 'Alimentação', 'color' => '#10b981']);
 
         FixedExpense::factory()->for($housing)->forPeriod(DueMonthly::March, 2025)->create(['amount' => 1500]);
         VariableExpense::factory()->for($food)->forPeriod(DueMonthly::March, 2025)->create(['amount' => 200]);
@@ -44,7 +44,7 @@ class ExpensesByCategoryTest extends TestCase
 
         $this->assertSame(['Moradia', 'Alimentação'], $data['labels']);
         $this->assertSame([1600.0, 200.0], $data['datasets'][0]['data']);
-        $this->assertSame(['#6366f1', '#f59e0b'], $data['datasets'][0]['backgroundColor']);
+        $this->assertSame(['#3b82f6', '#10b981'], $data['datasets'][0]['backgroundColor']);
     }
 
     public function test_uses_the_current_month_without_filters(): void
@@ -58,19 +58,17 @@ class ExpensesByCategoryTest extends TestCase
         $this->assertSame([320.0], $data['datasets'][0]['data']);
     }
 
-    public function test_repeats_the_colors_when_there_are_more_categories_than_colors(): void
+    public function test_each_slice_keeps_the_color_chosen_for_its_category_even_when_colors_repeat(): void
     {
-        foreach (range(1, 12) as $index) {
-            VariableExpense::factory()
-                ->for(Category::factory()->create(['name' => "Categoria {$index}"]))
-                ->forPeriod(DueMonthly::May, 2026)
-                ->create(['amount' => 1000 - $index]);
-        }
+        $market = Category::factory()->create(['name' => 'Mercado', 'color' => '#10b981']);
+        $pharmacy = Category::factory()->create(['name' => 'Farmácia', 'color' => '#10b981']);
 
-        $colors = $this->chartData(Livewire::test(ExpensesByCategory::class))['datasets'][0]['backgroundColor'];
+        VariableExpense::factory()->for($market)->forPeriod(DueMonthly::May, 2026)->create(['amount' => 500]);
+        VariableExpense::factory()->for($pharmacy)->forPeriod(DueMonthly::May, 2026)->create(['amount' => 80]);
 
-        $this->assertCount(12, $colors);
-        $this->assertSame($colors[0], $colors[10]);
-        $this->assertSame($colors[1], $colors[11]);
+        $data = $this->chartData(Livewire::test(ExpensesByCategory::class));
+
+        $this->assertSame(['Mercado', 'Farmácia'], $data['labels']);
+        $this->assertSame(['#10b981', '#10b981'], $data['datasets'][0]['backgroundColor']);
     }
 }

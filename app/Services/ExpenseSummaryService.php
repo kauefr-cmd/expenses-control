@@ -31,7 +31,7 @@ class ExpenseSummaryService
     }
 
     /**
-     * @return Collection<string, float> nome da categoria => total
+     * @return Collection<int, array{name: string, color: string, total: float}>
      */
     public function totalsByCategory(DueMonthly $month, int $year): Collection
     {
@@ -46,12 +46,17 @@ class ExpenseSummaryService
         return DB::query()
             ->fromSub($fixed->unionAll($variable), 'expenses')
             ->join('categories', 'categories.id', '=', 'expenses.category_id')
-            ->groupBy('categories.name')
-            ->selectRaw('categories.name as name, sum(expenses.amount) as total')
+            ->groupBy('categories.id', 'categories.name', 'categories.color')
+            ->selectRaw('categories.name as name, categories.color as color, sum(expenses.amount) as total')
             ->orderByDesc('total')
             ->orderBy('categories.name')
-            ->pluck('total', 'name')
-            ->map(fn (mixed $total): float => $this->money($total));
+            ->orderBy('categories.id')
+            ->get()
+            ->map(fn (object $row): array => [
+                'name' => $row->name,
+                'color' => $row->color,
+                'total' => $this->money($row->total),
+            ]);
     }
 
     /**

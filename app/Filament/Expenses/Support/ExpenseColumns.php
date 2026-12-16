@@ -4,12 +4,23 @@ namespace App\Filament\Expenses\Support;
 
 use App\Enums\ExpenseStatus;
 use App\Models\FixedExpense;
+use App\Models\FixedExpenseTemplate;
 use App\Models\VariableExpense;
+use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
 
 final class ExpenseColumns
 {
     public const DUE_SOON_DAYS = 3;
+
+    public static function category(): TextColumn
+    {
+        return TextColumn::make('category.name')
+            ->label('Categoria')
+            ->badge()
+            ->color(fn (FixedExpense|VariableExpense|FixedExpenseTemplate $record): array => Color::hex($record->category->color))
+            ->searchable();
+    }
 
     public static function dueDate(): TextColumn
     {

@@ -120,9 +120,9 @@ class ExpenseSummaryServiceTest extends TestCase
 
     public function test_totals_by_category_add_fixed_and_variable_expenses_sorted_by_total(): void
     {
-        $housing = Category::factory()->create(['name' => 'Moradia']);
-        $food = Category::factory()->create(['name' => 'Alimentação']);
-        $leisure = Category::factory()->create(['name' => 'Lazer']);
+        $housing = Category::factory()->create(['name' => 'Moradia', 'color' => '#3b82f6']);
+        $food = Category::factory()->create(['name' => 'Alimentação', 'color' => '#10b981']);
+        $leisure = Category::factory()->create(['name' => 'Lazer', 'color' => '#ec4899']);
 
         $this->fixed(1200, category: $housing);
         $this->variable(300, category: $housing);
@@ -134,8 +134,29 @@ class ExpenseSummaryServiceTest extends TestCase
         $totals = $this->service()->totalsByCategory(DueMonthly::May, 2026);
 
         $this->assertSame(
-            ['Moradia' => 1500.0, 'Alimentação' => 530.5, 'Lazer' => 45.0],
+            [
+                ['name' => 'Moradia', 'color' => '#3b82f6', 'total' => 1500.0],
+                ['name' => 'Alimentação', 'color' => '#10b981', 'total' => 530.5],
+                ['name' => 'Lazer', 'color' => '#ec4899', 'total' => 45.0],
+            ],
             $totals->all(),
+        );
+    }
+
+    public function test_categories_with_the_same_name_are_kept_apart(): void
+    {
+        $home = Category::factory()->create(['name' => 'Casa', 'color' => '#3b82f6']);
+        $beachHouse = Category::factory()->create(['name' => 'Casa', 'color' => '#f97316']);
+
+        $this->fixed(1000, category: $home);
+        $this->variable(400, category: $beachHouse);
+
+        $this->assertSame(
+            [
+                ['name' => 'Casa', 'color' => '#3b82f6', 'total' => 1000.0],
+                ['name' => 'Casa', 'color' => '#f97316', 'total' => 400.0],
+            ],
+            $this->service()->totalsByCategory(DueMonthly::May, 2026)->all(),
         );
     }
 
