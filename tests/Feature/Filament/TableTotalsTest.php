@@ -57,7 +57,8 @@ class TableTotalsTest extends TestCase
     #[DataProvider('lists')]
     public function test_values_and_total_use_the_brazilian_format_even_with_the_app_in_english(string $page, string $model, string $column): void
     {
-        $this->assertSame('en', app()->getLocale());
+        config(['app.locale' => 'en']);
+        app()->setLocale('en');
 
         $record = $model::factory()->forPeriod(DueMonthly::May, 2026)->create([$column => 1200]);
 

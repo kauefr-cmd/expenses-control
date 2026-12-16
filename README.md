@@ -17,7 +17,8 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 
 ## Features
 
-- **Data per user** — each user only sees and changes their own categories, templates, expenses, and salaries. Users are created with `php artisan make:filament-user`; there is no public registration.
+- **Data per user** — each user only sees and changes their own categories, templates, expenses, and salaries.
+- **Sign-up with an invite code** — when `REGISTRATION_INVITE_CODE` is set in `.env`, the login page links to a sign-up page that asks for that code. Without it, sign-up is off and users are created with `php artisan make:filament-user`. Each user changes their name, e-mail, and password on the profile page.
 - **Monthly Budget** — register the available budget (income/salary) for each month/year combination.
 - **Categories** — organize expenses by category, each with its own color, used in the pie chart and as a colored badge in the lists. A category that still has expenses or templates cannot be deleted; the panel explains why instead of failing.
 - **Fixed Expense Templates** — define the recurring bills you have every month (rent, internet, subscriptions, etc.). A template that already generated expenses cannot be deleted; deactivate it instead.
@@ -111,7 +112,7 @@ Then open:
 - App root: <http://localhost:8000>
 - **Expenses panel**: <http://localhost:8000/expenses>
 
-Log in with the user created by `php artisan make:filament-user` (the panel has no public registration).
+Log in with the user created by `php artisan make:filament-user`, or set `REGISTRATION_INVITE_CODE` in `.env` and sign up on the login page with that code.
 
 ### Scheduled tasks
 

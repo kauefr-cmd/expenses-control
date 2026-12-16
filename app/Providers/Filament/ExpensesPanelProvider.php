@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Expenses\NavigationGroup;
+use App\Filament\Expenses\Pages\Auth\Register;
 use App\Filament\Expenses\Pages\Dashboard;
 use App\Filament\Expenses\Widgets\BudgetUsage;
 use App\Filament\Expenses\Widgets\ExpensesByCategory;
@@ -33,6 +34,8 @@ class ExpensesPanelProvider extends PanelProvider
             ->path('expenses')
             ->brandName('Finance Control')
             ->login()
+            ->registration(Register::isEnabled() ? Register::class : null)
+            ->profile(isSimple: false)
             ->colors([
                 'primary' => Color::Amber,
             ])
