@@ -18,7 +18,7 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 ## Features
 
 - **Data per user** — each user only sees and changes their own categories, templates, expenses, and salaries.
-- **Sign-up with an invite code** — when `REGISTRATION_INVITE_CODE` is set in `.env`, the login page links to a sign-up page that asks for that code. Without it, sign-up is off and users are created with `php artisan make:filament-user`. Each user changes their name, e-mail, and password on the profile page.
+- **Sign-up with an invite code** — when `REGISTRATION_INVITE_CODE` is set in `.env`, the login page links to a sign-up page that asks for that code. Without it, sign-up is off and users are created with `php artisan make:filament-user`. Each user changes their name, e-mail, and password on the profile page, and can reset a forgotten password by e-mail from the login page.
 - **Monthly Budget** — register the available budget (income/salary) for each month/year combination.
 - **Categories** — organize expenses by category, each with its own color, used in the pie chart and as a colored badge in the lists. A category that still has expenses or templates cannot be deleted; the panel explains why instead of failing.
 - **Fixed Expense Templates** — define the recurring bills you have every month (rent, internet, subscriptions, etc.). A template that already generated expenses cannot be deleted; deactivate it instead.
@@ -27,6 +27,7 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 - **Variable Expenses** — one-off or installment-based purchases. An installment plan creates one expense per month (up to 60), rolling over to the next year when needed. When editing an installment, the changes (name, amount, category, description, due day) can be applied to the other installments of the purchase, and the whole purchase can be deleted at once.
 - **Payment date** — marking an expense as paid (status button, bulk action, dashboard, or form) records the day it was paid; the form lets you change it, and the lists show it. Moving an expense out of paid clears the date.
 - **Overdue tracking** — a daily scheduled command marks pending expenses whose due day has passed as `overdue`.
+- **Due reminders by e-mail** — every morning, each user gets an e-mail listing their unpaid expenses due the next day, with the total. Sending e-mail (reminders and password reset) needs the `MAIL_*` settings in `.env` pointing to an SMTP service.
 - **Lists filtered by period** — the fixed expense, variable expense, and budget lists start on the current month and year.
 - **Dashboard with filters** — filter the widgets by month and year:
     - **Stats Overview**: salary, fixed total, variable total, total spent, pending, overdue, paid, and remaining balance. Salary and spending cards show the change from the previous month (for example, "+12% em relação a abril"), green when it improved and red when it got worse.
@@ -116,10 +117,11 @@ Log in with the user created by `php artisan make:filament-user`, or set `REGIST
 
 ### Scheduled tasks
 
-Two commands run through Laravel's scheduler, in the application timezone:
+Three commands run through Laravel's scheduler, in the application timezone:
 
 - `expenses:generate-month`, on the 1st of each month at 00:05, creates the month's fixed expenses.
 - `expenses:mark-overdue`, every day at 00:10, marks pending expenses past their due day as overdue.
+- `expenses:send-due-reminders`, every day at 08:00, e-mails each user the expenses due the next day.
 
 On the server, add the scheduler to cron:
 
@@ -133,6 +135,7 @@ You can also run them by hand. `expenses:generate-month` takes `--month` (1–12
 php artisan expenses:generate-month
 php artisan expenses:generate-month --month=1 --year=2027
 php artisan expenses:mark-overdue
+php artisan expenses:send-due-reminders
 ```
 
 ### Tests
@@ -158,7 +161,7 @@ composer test
 ```
 app/
 ├── Actions/                     # Month generation, installments, overdue marking
-├── Console/Commands/            # expenses:generate-month, expenses:mark-overdue
+├── Console/Commands/            # expenses:generate-month, expenses:mark-overdue, expenses:send-due-reminders
 ├── Data/                        # PeriodSummary (dashboard totals)
 ├── Enums/                       # DueMonthly, ExpenseStatus
 ├── Filament/Expenses/
@@ -168,6 +171,7 @@ app/
 │   ├── Support/                 # Shared form fields and period filters
 │   └── Widgets/                 # StatsOverview, BudgetUsage, UpcomingExpenses, ExpensesByCategory, MonthlyEvolution
 ├── Models/                      # Eloquent models
+├── Notifications/               # E-mail with the expenses due tomorrow
 ├── Providers/Filament/
 │   └── ExpensesPanelProvider.php
 └── Services/                    # ExpenseSummaryService (aggregated queries)

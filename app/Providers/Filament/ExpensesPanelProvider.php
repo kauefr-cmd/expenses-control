@@ -35,6 +35,7 @@ class ExpensesPanelProvider extends PanelProvider
             ->brandName('Finance Control')
             ->login()
             ->registration(Register::isEnabled() ? Register::class : null)
+            ->passwordReset()
             ->profile(isSimple: false)
             ->colors([
                 'primary' => Color::Amber,

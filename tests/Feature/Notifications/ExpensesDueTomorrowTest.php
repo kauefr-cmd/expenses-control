@@ -74,7 +74,7 @@ class ExpensesDueTomorrowTest extends TestCase
 
         $mail = (new ExpensesDueTomorrow(CarbonImmutable::parse('2026-05-21'), collect([$expense])))->toMail($user);
 
-        $this->assertSame('1 conta vence amanhã (21/05)', $mail->subject);
+        $this->assertSame('Uma conta vence amanhã (21/05)', $mail->subject);
         $this->assertSame('Olá, Bruno!', $mail->greeting);
         $this->assertStringContainsString('Esta conta vence amanhã, 21/05/2026:', (string) $mail->render());
     }
