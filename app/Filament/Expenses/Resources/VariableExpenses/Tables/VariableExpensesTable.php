@@ -2,6 +2,7 @@
 
 namespace App\Filament\Expenses\Resources\VariableExpenses\Tables;
 
+use App\Filament\Expenses\Actions\DeleteInstallmentGroupAction;
 use App\Filament\Expenses\Actions\MarkAsPaidBulkAction;
 use App\Filament\Expenses\Actions\ToggleStatusAction;
 use App\Filament\Expenses\Support\ExpenseColumns;
@@ -62,7 +63,9 @@ class VariableExpensesTable
             ->recordActions([
                 ToggleStatusAction::make(),
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->label(fn (VariableExpense $record): string => $record->installments > 1 ? 'Excluir parcela' : 'Excluir'),
+                DeleteInstallmentGroupAction::make(),
             ])
             ->toolbarActions([
                 MarkAsPaidBulkAction::make(),

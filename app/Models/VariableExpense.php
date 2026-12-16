@@ -10,6 +10,7 @@ use App\Models\Concerns\HasPeriod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class VariableExpense extends Model
 {
@@ -40,5 +41,15 @@ class VariableExpense extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function installmentGroup(): HasMany
+    {
+        return $this->hasMany(self::class, 'installment_group_id', 'installment_group_id');
+    }
+
+    public function otherInstallments(): HasMany
+    {
+        return $this->installmentGroup()->whereKeyNot($this->getKey());
     }
 }
