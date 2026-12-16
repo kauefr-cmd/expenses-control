@@ -11,7 +11,7 @@ class MonthlyEvolution extends ChartWidget
 {
     use InteractsWithPeriodFilters;
 
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 5;
 
     protected ?string $heading = 'Evolução Mensal';
 

@@ -8,8 +8,11 @@ use App\Filament\Expenses\Widgets\StatsOverview;
 use App\Models\FixedExpense;
 use App\Models\MonthlyBudget;
 use App\Models\VariableExpense;
+use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Livewire\Livewire;
+use ReflectionMethod;
 use Tests\Concerns\ActsAsPanelUser;
 use Tests\TestCase;
 
@@ -88,5 +91,108 @@ class StatsOverviewTest extends TestCase
         Livewire::test(StatsOverview::class)
             ->assertSee('R$ -150,75')
             ->assertSee('Saldo negativo');
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Collection<string, Stat>
+     */
+    private function stats(array $filters = []): Collection
+    {
+        $widget = Livewire::test(StatsOverview::class, ['pageFilters' => $filters])->instance();
+
+        $stats = (new ReflectionMethod($widget, 'getStats'))->invoke($widget);
+
+        return collect($stats)->keyBy(fn (Stat $stat): string => (string) $stat->getLabel());
+    }
+
+    private function seedPeriod(DueMonthly $month, int $year, float $salary, float $fixed, float $variable): void
+    {
+        MonthlyBudget::factory()->forPeriod($month, $year)->create(['budget_amount' => $salary]);
+        FixedExpense::factory()->forPeriod($month, $year)->create(['amount' => $fixed]);
+        VariableExpense::factory()->forPeriod($month, $year)->create(['amount' => $variable]);
+    }
+
+    public function test_compares_salary_and_expenses_with_the_previous_month(): void
+    {
+        $this->seedPeriod(DueMonthly::April, 2026, salary: 5000, fixed: 2000, variable: 1000);
+        $this->seedPeriod(DueMonthly::May, 2026, salary: 6000, fixed: 2500, variable: 800);
+
+        $stats = $this->stats();
+
+        $this->assertSame('+20% em relação a abril', $stats['Salário']->getDescription());
+        $this->assertSame('heroicon-o-arrow-trending-up', $stats['Salário']->getDescriptionIcon());
+        $this->assertSame('success', $stats['Salário']->getColor());
+
+        $this->assertSame('+25% em relação a abril', $stats['Gastos Fixos']->getDescription());
+        $this->assertSame('heroicon-o-arrow-trending-up', $stats['Gastos Fixos']->getDescriptionIcon());
+        $this->assertSame('danger', $stats['Gastos Fixos']->getColor());
+
+        $this->assertSame('-20% em relação a abril', $stats['Gastos Variáveis']->getDescription());
+        $this->assertSame('heroicon-o-arrow-trending-down', $stats['Gastos Variáveis']->getDescriptionIcon());
+        $this->assertSame('success', $stats['Gastos Variáveis']->getColor());
+
+        $this->assertSame('+10% em relação a abril', $stats['Total Gasto']->getDescription());
+        $this->assertSame('danger', $stats['Total Gasto']->getColor());
+    }
+
+    public function test_a_lower_salary_is_shown_in_red(): void
+    {
+        $this->seedPeriod(DueMonthly::April, 2026, salary: 6000, fixed: 100, variable: 100);
+        $this->seedPeriod(DueMonthly::May, 2026, salary: 4500, fixed: 100, variable: 100);
+
+        $stats = $this->stats();
+
+        $this->assertSame('-25% em relação a abril', $stats['Salário']->getDescription());
+        $this->assertSame('heroicon-o-arrow-trending-down', $stats['Salário']->getDescriptionIcon());
+        $this->assertSame('danger', $stats['Salário']->getColor());
+    }
+
+    public function test_a_change_under_half_a_percent_is_stable(): void
+    {
+        $this->seedPeriod(DueMonthly::April, 2026, salary: 5000, fixed: 1000, variable: 300);
+        $this->seedPeriod(DueMonthly::May, 2026, salary: 5000, fixed: 1004, variable: 300);
+
+        $stats = $this->stats();
+
+        $this->assertSame('Estável em relação a abril', $stats['Salário']->getDescription());
+        $this->assertSame('Estável em relação a abril', $stats['Gastos Fixos']->getDescription());
+        $this->assertSame('heroicon-o-minus', $stats['Gastos Fixos']->getDescriptionIcon());
+        $this->assertSame('gray', $stats['Gastos Fixos']->getColor());
+    }
+
+    public function test_says_so_when_the_previous_month_has_nothing_to_compare(): void
+    {
+        $this->seedPeriod(DueMonthly::May, 2026, salary: 5000, fixed: 1000, variable: 300);
+
+        $stats = $this->stats();
+
+        $this->assertSame('Sem salário em abril', $stats['Salário']->getDescription());
+        $this->assertSame('Sem gastos em abril', $stats['Gastos Fixos']->getDescription());
+        $this->assertSame('Sem gastos em abril', $stats['Gastos Variáveis']->getDescription());
+        $this->assertSame('Sem gastos em abril', $stats['Total Gasto']->getDescription());
+        $this->assertNull($stats['Total Gasto']->getDescriptionIcon());
+        $this->assertSame('gray', $stats['Total Gasto']->getColor());
+    }
+
+    public function test_january_is_compared_with_december_of_the_previous_year(): void
+    {
+        $this->seedPeriod(DueMonthly::December, 2025, salary: 5000, fixed: 1000, variable: 1000);
+        $this->seedPeriod(DueMonthly::January, 2026, salary: 5000, fixed: 1500, variable: 1000);
+
+        $stats = $this->stats(['month' => 'January', 'year' => '2026']);
+
+        $this->assertSame('+50% em relação a dezembro de 2025', $stats['Gastos Fixos']->getDescription());
+        $this->assertSame('Estável em relação a dezembro de 2025', $stats['Gastos Variáveis']->getDescription());
+    }
+
+    public function test_compares_the_filtered_period_with_the_month_before_it(): void
+    {
+        $this->seedPeriod(DueMonthly::February, 2025, salary: 4000, fixed: 1000, variable: 500);
+        $this->seedPeriod(DueMonthly::March, 2025, salary: 4000, fixed: 1100, variable: 500);
+
+        $stats = $this->stats(['month' => 'March', 'year' => '2025']);
+
+        $this->assertSame('+10% em relação a fevereiro', $stats['Gastos Fixos']->getDescription());
     }
 }

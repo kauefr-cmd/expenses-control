@@ -10,7 +10,7 @@ class ExpensesByCategory extends ChartWidget
 {
     use InteractsWithPeriodFilters;
 
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
 
     private const COLORS = [
         '#6366f1', // roxo

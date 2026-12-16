@@ -4,8 +4,14 @@ namespace Tests\Feature\Filament;
 
 use App\Enums\DueMonthly;
 use App\Filament\Expenses\Pages\Dashboard;
+use App\Filament\Expenses\Widgets\BudgetUsage;
+use App\Filament\Expenses\Widgets\ExpensesByCategory;
+use App\Filament\Expenses\Widgets\MonthlyEvolution;
+use App\Filament\Expenses\Widgets\StatsOverview;
+use App\Filament\Expenses\Widgets\UpcomingExpenses;
 use App\Models\FixedExpense;
 use App\Models\FixedExpenseTemplate;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,6 +38,14 @@ class DashboardTest extends TestCase
             ->assertSuccessful()
             ->assertActionVisible('generate_month')
             ->assertActionHasLabel('generate_month', 'Gerar despesas do mês');
+    }
+
+    public function test_widgets_are_in_order_from_the_summary_to_the_charts(): void
+    {
+        $this->assertSame(
+            [StatsOverview::class, BudgetUsage::class, UpcomingExpenses::class, ExpensesByCategory::class, MonthlyEvolution::class],
+            array_values(Filament::getCurrentPanel()->getWidgets()),
+        );
     }
 
     public function test_generate_month_explains_that_the_current_month_is_generated_automatically(): void

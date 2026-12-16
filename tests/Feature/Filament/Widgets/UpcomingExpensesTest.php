@@ -4,15 +4,11 @@ namespace Tests\Feature\Filament\Widgets;
 
 use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
-use App\Filament\Expenses\Widgets\ExpensesByCategory;
-use App\Filament\Expenses\Widgets\MonthlyEvolution;
-use App\Filament\Expenses\Widgets\StatsOverview;
 use App\Filament\Expenses\Widgets\UpcomingExpenses;
 use App\Models\Category;
 use App\Models\FixedExpense;
 use App\Models\VariableExpense;
 use Filament\Actions\Testing\TestAction;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\Concerns\ActsAsPanelUser;
@@ -46,14 +42,6 @@ class UpcomingExpensesTest extends TestCase
             ->forPeriod($month, 2026)
             ->withStatus($status)
             ->create(['due_day' => $dueDay, ...$attributes]);
-    }
-
-    public function test_is_on_the_dashboard_right_after_the_stats(): void
-    {
-        $this->assertSame(
-            [StatsOverview::class, UpcomingExpenses::class, ExpensesByCategory::class, MonthlyEvolution::class],
-            array_values(Filament::getCurrentPanel()->getWidgets()),
-        );
     }
 
     public function test_lists_overdue_and_next_seven_days_expenses_by_due_date(): void

@@ -2,8 +2,11 @@
 
 namespace App\Filament\Expenses\Widgets;
 
+use App\Enums\DueMonthly;
+use App\Filament\Expenses\Support\Money;
 use App\Filament\Expenses\Widgets\Concerns\InteractsWithPeriodFilters;
 use App\Services\ExpenseSummaryService;
+use Carbon\CarbonImmutable;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -15,50 +18,48 @@ class StatsOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $summary = app(ExpenseSummaryService::class)
-            ->forPeriod($this->filteredMonth(), $this->filteredYear());
+        $month = $this->filteredMonth();
+        $year = $this->filteredYear();
+
+        $previousDate = CarbonImmutable::create($year, $month->number(), 1)->subMonth();
+        $previousMonth = DueMonthly::fromNumber($previousDate->month);
+
+        $service = app(ExpenseSummaryService::class);
+        $summary = $service->forPeriod($month, $year);
+        $previous = $service->forPeriod($previousMonth, $previousDate->year);
+
+        $reference = mb_strtolower($previousMonth->getLabel())
+            .($previousDate->year === $year ? '' : " de {$previousDate->year}");
 
         $total = $summary->total();
         $balance = $summary->balance();
 
         return [
-            Stat::make('Salário', $this->money($summary->salary))
-                ->description('Orçamento do mês')
-                ->descriptionIcon('heroicon-o-arrow-trending-up')
-                ->color('success')
+            $this->compared(Stat::make('Salário', Money::format($summary->salary)), $summary->salary, $previous->salary, $reference, higherIsBetter: true)
                 ->icon('heroicon-o-banknotes'),
 
-            Stat::make('Gastos Fixos', $this->money($summary->fixed))
-                ->description('Contas fixas do mês')
-                ->descriptionIcon('heroicon-o-arrow-trending-down')
-                ->color('warning'),
+            $this->compared(Stat::make('Gastos Fixos', Money::format($summary->fixed)), $summary->fixed, $previous->fixed, $reference),
 
-            Stat::make('Gastos Variáveis', $this->money($summary->variable))
-                ->description('Contas variáveis do mês')
-                ->descriptionIcon('heroicon-o-arrow-trending-down')
-                ->color('warning'),
+            $this->compared(Stat::make('Gastos Variáveis', Money::format($summary->variable)), $summary->variable, $previous->variable, $reference),
 
-            Stat::make('Total Gasto', $this->money($total))
-                ->description('Total do mês')
-                ->descriptionIcon('heroicon-o-arrow-trending-down')
-                ->color('danger'),
+            $this->compared(Stat::make('Total Gasto', Money::format($total)), $total, $previous->total(), $reference),
 
-            Stat::make('Contas Pendentes', $this->money($summary->pending))
+            Stat::make('Contas Pendentes', Money::format($summary->pending))
                 ->description('Contas pendentes do mês')
                 ->descriptionIcon('heroicon-o-clock')
                 ->color('warning'),
 
-            Stat::make('Contas Atrasadas', $this->money($summary->overdue))
+            Stat::make('Contas Atrasadas', Money::format($summary->overdue))
                 ->description('Contas vencidas e não pagas')
                 ->descriptionIcon('heroicon-o-exclamation-triangle')
                 ->color('danger'),
 
-            Stat::make('Contas Pagas', $this->money($summary->paid))
+            Stat::make('Contas Pagas', Money::format($summary->paid))
                 ->description('Contas já pagas do mês')
                 ->descriptionIcon('heroicon-o-check-circle')
                 ->color('success'),
 
-            Stat::make('Saldo', $this->money($balance))
+            Stat::make('Saldo', Money::format($balance))
                 ->description($balance >= 0 ? 'Saldo positivo' : 'Saldo negativo')
                 ->descriptionIcon($balance >= 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down')
                 ->color($balance >= 0 ? 'success' : 'danger')
@@ -66,8 +67,26 @@ class StatsOverview extends StatsOverviewWidget
         ];
     }
 
-    private function money(float $value): string
+    private function compared(Stat $stat, float $current, float $previous, string $reference, bool $higherIsBetter = false): Stat
     {
-        return 'R$ '.number_format($value, 2, ',', '.');
+        if ($previous <= 0) {
+            return $stat
+                ->description($higherIsBetter ? "Sem salário em {$reference}" : "Sem gastos em {$reference}")
+                ->color('gray');
+        }
+
+        $change = (int) round(($current - $previous) / $previous * 100);
+
+        if ($change === 0) {
+            return $stat
+                ->description("Estável em relação a {$reference}")
+                ->descriptionIcon('heroicon-o-minus')
+                ->color('gray');
+        }
+
+        return $stat
+            ->description(sprintf('%+d%% em relação a %s', $change, $reference))
+            ->descriptionIcon($change > 0 ? 'heroicon-o-arrow-trending-up' : 'heroicon-o-arrow-trending-down')
+            ->color(($change > 0) === $higherIsBetter ? 'success' : 'danger');
     }
 }

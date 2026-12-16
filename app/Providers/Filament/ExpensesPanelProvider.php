@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Expenses\NavigationGroup;
 use App\Filament\Expenses\Pages\Dashboard;
+use App\Filament\Expenses\Widgets\BudgetUsage;
 use App\Filament\Expenses\Widgets\ExpensesByCategory;
 use App\Filament\Expenses\Widgets\MonthlyEvolution;
 use App\Filament\Expenses\Widgets\StatsOverview;
@@ -44,6 +45,7 @@ class ExpensesPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Expenses/Widgets'), for: 'App\Filament\Expenses\Widgets')
             ->widgets([
                 StatsOverview::class,
+                BudgetUsage::class,
                 UpcomingExpenses::class,
                 ExpensesByCategory::class,
                 MonthlyEvolution::class,

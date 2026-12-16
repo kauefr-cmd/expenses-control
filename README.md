@@ -26,7 +26,8 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 - **Overdue tracking** — a daily scheduled command marks pending expenses whose due day has passed as `overdue`.
 - **Lists filtered by period** — the fixed expense, variable expense, and budget lists start on the current month and year.
 - **Dashboard with filters** — filter the widgets by month and year:
-    - **Stats Overview**: salary, fixed total, variable total, total spent, pending, overdue, paid, and remaining balance.
+    - **Stats Overview**: salary, fixed total, variable total, total spent, pending, overdue, paid, and remaining balance. Salary and spending cards show the change from the previous month (for example, "+12% em relação a abril"), green when it improved and red when it got worse.
+    - **Committed salary**: a bar with the share of the month's salary already taken by expenses, split into paid, pending, and overdue, plus what is left (or how much spending exceeds the salary).
     - **Upcoming bills**: overdue expenses and those due in the next 7 days, fixed and variable together, each with a button to mark it as paid. It always starts from today and ignores the period filter.
     - **Expenses by Category**: pie chart breaking down spending per category (combining fixed and variable).
     - **Monthly Evolution**: 12-month line chart comparing fixed vs. variable spending across the selected year.
@@ -162,7 +163,7 @@ app/
 │   ├── Pages/Dashboard.php      # Filtered dashboard + month-generation action
 │   ├── Resources/               # CRUD for each model
 │   ├── Support/                 # Shared form fields and period filters
-│   └── Widgets/                 # StatsOverview, UpcomingExpenses, ExpensesByCategory, MonthlyEvolution
+│   └── Widgets/                 # StatsOverview, BudgetUsage, UpcomingExpenses, ExpensesByCategory, MonthlyEvolution
 ├── Models/                      # Eloquent models
 ├── Providers/Filament/
 │   └── ExpensesPanelProvider.php
