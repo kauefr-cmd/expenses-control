@@ -4,6 +4,7 @@ namespace App\Filament\Expenses\Resources\FixedExpenses\Tables;
 
 use App\Filament\Expenses\Actions\MarkAsPaidBulkAction;
 use App\Filament\Expenses\Actions\ToggleStatusAction;
+use App\Filament\Expenses\Support\ExpenseColumns;
 use App\Filament\Expenses\Support\ExpenseFilters;
 use App\Filament\Expenses\Support\PeriodFilters;
 use Filament\Actions\BulkActionGroup;
@@ -36,10 +37,7 @@ class FixedExpensesTable
                     ->label('Categoria')
                     ->searchable(),
 
-                TextColumn::make('due_day')
-                    ->label('Dia do vencimento')
-                    ->numeric()
-                    ->sortable(),
+                ExpenseColumns::dueDate(),
 
                 IconColumn::make('active')
                     ->label('Ativo/Inativo')

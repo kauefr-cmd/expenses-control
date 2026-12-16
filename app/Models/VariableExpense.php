@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
+use App\Models\Concerns\HasDueDate;
 use App\Models\Concerns\HasPeriod;
 use Database\Factories\VariableExpenseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VariableExpense extends Model
 {
+    use HasDueDate;
+
     /** @use HasFactory<VariableExpenseFactory> */
     use HasFactory;
 

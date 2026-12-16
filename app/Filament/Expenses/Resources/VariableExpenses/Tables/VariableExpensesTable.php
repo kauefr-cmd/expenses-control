@@ -4,6 +4,7 @@ namespace App\Filament\Expenses\Resources\VariableExpenses\Tables;
 
 use App\Filament\Expenses\Actions\MarkAsPaidBulkAction;
 use App\Filament\Expenses\Actions\ToggleStatusAction;
+use App\Filament\Expenses\Support\ExpenseColumns;
 use App\Filament\Expenses\Support\ExpenseFilters;
 use App\Filament\Expenses\Support\PeriodFilters;
 use App\Models\VariableExpense;
@@ -36,10 +37,7 @@ class VariableExpensesTable
                     ->label('Categoria')
                     ->searchable(),
 
-                TextColumn::make('due_day')
-                    ->label('Dia do vencimento')
-                    ->numeric()
-                    ->sortable(),
+                ExpenseColumns::dueDate(),
 
                 TextColumn::make('month')
                     ->label('Mês')
