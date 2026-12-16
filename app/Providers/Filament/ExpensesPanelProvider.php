@@ -7,6 +7,7 @@ use App\Filament\Expenses\Pages\Dashboard;
 use App\Filament\Expenses\Widgets\ExpensesByCategory;
 use App\Filament\Expenses\Widgets\MonthlyEvolution;
 use App\Filament\Expenses\Widgets\StatsOverview;
+use App\Filament\Expenses\Widgets\UpcomingExpenses;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -43,6 +44,7 @@ class ExpensesPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Expenses/Widgets'), for: 'App\Filament\Expenses\Widgets')
             ->widgets([
                 StatsOverview::class,
+                UpcomingExpenses::class,
                 ExpensesByCategory::class,
                 MonthlyEvolution::class,
             ])

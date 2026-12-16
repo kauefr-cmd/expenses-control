@@ -18,11 +18,12 @@ final class ExpenseColumns
             ->state(fn (FixedExpense|VariableExpense $record) => $record->dueDate())
             ->date('d/m/Y')
             ->sortable()
-            ->color(fn (FixedExpense|VariableExpense $record): ?string => self::color($record))
-            ->description(fn (FixedExpense|VariableExpense $record): ?string => self::description($record));
+            ->color(fn (FixedExpense|VariableExpense $record): ?string => self::dueColor($record))
+            ->description(fn (FixedExpense|VariableExpense $record): ?string => self::dueDescription($record));
     }
 
-    private static function color(FixedExpense|VariableExpense $record): ?string
+
+    public static function dueColor(FixedExpense|VariableExpense $record): ?string
     {
         if ($record->status === ExpenseStatus::Paid) {
             return null;
@@ -37,7 +38,7 @@ final class ExpenseColumns
         return $days <= self::DUE_SOON_DAYS ? 'warning' : null;
     }
 
-    private static function description(FixedExpense|VariableExpense $record): ?string
+    public static function dueDescription(FixedExpense|VariableExpense $record): ?string
     {
         if ($record->status === ExpenseStatus::Paid) {
             return null;

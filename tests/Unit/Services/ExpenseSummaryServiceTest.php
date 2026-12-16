@@ -9,6 +9,7 @@ use App\Models\FixedExpense;
 use App\Models\MonthlyBudget;
 use App\Models\VariableExpense;
 use App\Services\ExpenseSummaryService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -170,5 +171,42 @@ class ExpenseSummaryServiceTest extends TestCase
         $this->service()->monthlyTotals(2026);
 
         $this->assertCount(2, DB::getQueryLog());
+    }
+
+    public function test_unpaid_due_until_lists_pending_and_overdue_expenses_of_both_kinds_by_due_date(): void
+    {
+        FixedExpense::factory()->forPeriod(DueMonthly::May, 2026)->create(['name' => 'Internet', 'due_day' => 25]);
+        VariableExpense::factory()->forPeriod(DueMonthly::May, 2026)->create(['name' => 'Mercado', 'due_day' => 22]);
+        FixedExpense::factory()->forPeriod(DueMonthly::April, 2026)->withStatus(ExpenseStatus::Overdue)->create(['name' => 'Luz', 'due_day' => 10]);
+        VariableExpense::factory()->forPeriod(DueMonthly::May, 2026)->create(['name' => 'Farmácia', 'due_day' => 25]);
+
+        $expenses = $this->service()->unpaidDueUntil(CarbonImmutable::parse('2026-05-27'));
+
+        $this->assertSame(['Luz', 'Mercado', 'Farmácia', 'Internet'], $expenses->pluck('name')->all());
+        $this->assertInstanceOf(FixedExpense::class, $expenses[0]);
+        $this->assertInstanceOf(VariableExpense::class, $expenses[1]);
+    }
+
+    public function test_unpaid_due_until_leaves_out_paid_and_later_expenses(): void
+    {
+        FixedExpense::factory()->forPeriod(DueMonthly::May, 2026)->withStatus(ExpenseStatus::Paid)->create(['due_day' => 21]);
+        VariableExpense::factory()->forPeriod(DueMonthly::May, 2026)->withStatus(ExpenseStatus::Paid)->create(['due_day' => 21]);
+        FixedExpense::factory()->forPeriod(DueMonthly::May, 2026)->create(['due_day' => 28]);
+        VariableExpense::factory()->forPeriod(DueMonthly::June, 2026)->create(['due_day' => 1]);
+
+        $this->assertCount(0, $this->service()->unpaidDueUntil(CarbonImmutable::parse('2026-05-27')));
+    }
+
+    public function test_unpaid_due_until_loads_the_categories_with_the_expenses(): void
+    {
+        FixedExpense::factory()->count(2)->forPeriod(DueMonthly::May, 2026)->create(['due_day' => 21]);
+        VariableExpense::factory()->count(2)->forPeriod(DueMonthly::May, 2026)->create(['due_day' => 21]);
+
+        DB::enableQueryLog();
+        $expenses = $this->service()->unpaidDueUntil(CarbonImmutable::parse('2026-05-27'));
+        $expenses->each(fn (FixedExpense|VariableExpense $expense) => $expense->category->name);
+
+        $this->assertCount(4, $expenses);
+        $this->assertCount(4, DB::getQueryLog());
     }
 }

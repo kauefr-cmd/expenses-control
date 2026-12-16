@@ -11,6 +11,8 @@ class StatsOverview extends StatsOverviewWidget
 {
     use InteractsWithPeriodFilters;
 
+    protected static ?int $sort = 1;
+
     protected function getStats(): array
     {
         $summary = app(ExpenseSummaryService::class)

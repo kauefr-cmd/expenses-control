@@ -8,6 +8,7 @@ use App\Enums\ExpenseStatus;
 use App\Models\FixedExpense;
 use App\Models\MonthlyBudget;
 use App\Models\VariableExpense;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -30,9 +31,6 @@ class ExpenseSummaryService
     }
 
     /**
-     * Total do mês por categoria, somando contas fixas e variáveis, do maior
-     * para o menor, em uma consulta.
-     *
      * @return Collection<string, float> nome da categoria => total
      */
     public function totalsByCategory(DueMonthly $month, int $year): Collection
@@ -57,9 +55,6 @@ class ExpenseSummaryService
     }
 
     /**
-     * Total de cada mês do ano, separado em contas fixas e variáveis, em
-     * duas consultas. Os meses sem contas aparecem com zero.
-     *
      * @return array{fixed: list<float>, variable: list<float>} doze valores, de janeiro a dezembro
      */
     public function monthlyTotals(int $year): array
@@ -68,6 +63,24 @@ class ExpenseSummaryService
             'fixed' => $this->totalsByMonth(FixedExpense::query(), $year),
             'variable' => $this->totalsByMonth(VariableExpense::query(), $year),
         ];
+    }
+
+    /**
+     * @return Collection<int, FixedExpense|VariableExpense>
+     */
+    public function unpaidDueUntil(CarbonInterface $date): Collection
+    {
+        return collect([FixedExpense::class, VariableExpense::class])
+            ->flatMap(fn (string $model): iterable => $model::query()
+                ->with('category')
+                ->where('status', '!=', ExpenseStatus::Paid)
+                ->dueUntil($date)
+                ->get())
+            ->sortBy([
+                fn (FixedExpense|VariableExpense $a, FixedExpense|VariableExpense $b): int => $a->dueDate() <=> $b->dueDate(),
+                fn (FixedExpense|VariableExpense $a, FixedExpense|VariableExpense $b): int => strcmp($a->name, $b->name),
+            ])
+            ->values();
     }
 
     /**
