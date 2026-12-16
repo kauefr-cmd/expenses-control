@@ -11,16 +11,14 @@ use App\Models\MonthlyBudget;
 use App\Models\User;
 use App\Models\VariableExpense;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class ExpensesSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::factory()->create([
-            'name' => 'Test User',
-            'password' => 'password',
-            'email' => 'test@example.com'
-            ]);
+        $user = User::query()->orderBy('id')->first()
+            ?? throw new RuntimeException('Nenhum usuário cadastrado. Crie um com "php artisan make:filament-user" (ou rode "php artisan db:seed" para criar o usuário de teste) e rode este seeder de novo.');
 
         $owner = ['user_id' => $user->id];
 
