@@ -28,6 +28,7 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 - **Payment date** — marking an expense as paid (status button, bulk action, dashboard, or form) records the day it was paid; the form lets you change it, and the lists show it. Moving an expense out of paid clears the date.
 - **Overdue tracking** — a daily scheduled command marks pending expenses whose due day has passed as `overdue`.
 - **Due reminders by e-mail** — every morning, each user gets an e-mail listing their unpaid expenses due the next day, with the total. Sending e-mail (reminders and password reset) needs the `MAIL_*` settings in `.env` pointing to an SMTP service.
+- **Export to Excel or CSV** — the fixed expense, variable expense, and template lists download exactly what they show (filters and search applied) as `.xlsx`, with real numbers and dates, or as `.csv` with `;` and decimal commas, which Excel in Portuguese opens directly.
 - **Lists filtered by period** — the fixed expense, variable expense, and budget lists start on the current month and year.
 - **Dashboard with filters** — filter the widgets by month and year:
     - **Stats Overview**: salary, fixed total, variable total, total spent, pending, overdue, paid, and remaining balance. Salary and spending cards show the change from the previous month (for example, "+12% em relação a abril"), green when it improved and red when it got worse.
@@ -174,7 +175,8 @@ app/
 ├── Notifications/               # E-mail with the expenses due tomorrow
 ├── Providers/Filament/
 │   └── ExpensesPanelProvider.php
-└── Services/                    # ExpenseSummaryService (aggregated queries)
+├── Services/                    # ExpenseSummaryService (aggregated queries)
+└── Spreadsheets/                # Excel/CSV writer and the columns of each list
 database/migrations/             # Schema definitions
 routes/console.php               # Schedule
 tests/                           # Unit and Feature tests

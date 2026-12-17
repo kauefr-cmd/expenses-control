@@ -2,7 +2,9 @@
 
 namespace App\Filament\Expenses\Resources\VariableExpenses\Pages;
 
+use App\Filament\Expenses\Actions\ExportSpreadsheetAction;
 use App\Filament\Expenses\Resources\VariableExpenses\VariableExpenseResource;
+use App\Spreadsheets\ExpenseSheets;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
@@ -13,6 +15,9 @@ class ListVariableExpenses extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            ExportSpreadsheetAction::make()
+                ->sheetColumns(ExpenseSheets::variableExpenses())
+                ->baseFileName('contas-variaveis'),
             CreateAction::make(),
         ];
     }
