@@ -8,6 +8,7 @@ use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\Common\Entity\Sheet;
 use OpenSpout\Writer\CSV\Options as CsvOptions;
 use OpenSpout\Writer\CSV\Writer as CsvWriter;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
@@ -20,6 +21,22 @@ final class SpreadsheetWriter
 
     public function write(SpreadsheetFormat $format, array $headers, iterable $rows): string
     {
+        return $this->output($format, [new SpreadsheetSheet($headers, $rows)]);
+    }
+
+    /**
+     * @param  list<SpreadsheetSheet>  $sheets
+     */
+    public function workbook(array $sheets): string
+    {
+        return $this->output(SpreadsheetFormat::Xlsx, $sheets);
+    }
+
+    /**
+     * @param  list<SpreadsheetSheet>  $sheets
+     */
+    private function output(SpreadsheetFormat $format, array $sheets): string
+    {
         $path = tempnam(sys_get_temp_dir(), 'planilha');
 
         $writer = $format === SpreadsheetFormat::Csv
@@ -28,10 +45,17 @@ final class SpreadsheetWriter
 
         try {
             $writer->openToFile($path);
-            $writer->addRow(Row::fromValues($headers, (new Style)->setFontBold()));
 
-            foreach ($rows as $row) {
-                $writer->addRow(new Row(array_map(fn (mixed $value): Cell => $this->cell($format, $value), $row)));
+            foreach ($sheets as $index => $sheet) {
+                if ($writer instanceof XlsxWriter) {
+                    $this->setUpSheet($index === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent(), $sheet);
+                }
+
+                $writer->addRow(Row::fromValues($sheet->headers, (new Style)->setFontBold()));
+
+                foreach ($sheet->rows as $row) {
+                    $writer->addRow(new Row(array_map(fn (mixed $value): Cell => $this->cell($format, $value), $row)));
+                }
             }
 
             $writer->close();
@@ -39,6 +63,17 @@ final class SpreadsheetWriter
             return (string) file_get_contents($path);
         } finally {
             @unlink($path);
+        }
+    }
+
+    private function setUpSheet(Sheet $sheet, SpreadsheetSheet $content): void
+    {
+        if ($content->name !== null) {
+            $sheet->setName($content->name);
+        }
+
+        foreach ($content->columnWidths as $index => $width) {
+            $sheet->setColumnWidth($width, $index + 1);
         }
     }
 

@@ -44,4 +44,34 @@ trait ReadsSpreadsheets
 
         return $rows;
     }
+
+    /**
+     * @return array<string, list<list<mixed>>>
+     */
+    protected function readWorkbook(string $content): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'teste').'.xlsx';
+        file_put_contents($path, $content);
+
+        $reader = new XlsxReader;
+        $sheets = [];
+
+        try {
+            $reader->open($path);
+
+            foreach ($reader->getSheetIterator() as $sheet) {
+                $sheets[$sheet->getName()] = [];
+
+                foreach ($sheet->getRowIterator() as $row) {
+                    $sheets[$sheet->getName()][] = $row->toArray();
+                }
+            }
+
+            $reader->close();
+        } finally {
+            @unlink($path);
+        }
+
+        return $sheets;
+    }
 }

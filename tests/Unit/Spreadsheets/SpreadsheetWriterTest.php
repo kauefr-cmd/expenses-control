@@ -3,6 +3,7 @@
 namespace Tests\Unit\Spreadsheets;
 
 use App\Spreadsheets\SpreadsheetFormat;
+use App\Spreadsheets\SpreadsheetSheet;
 use App\Spreadsheets\SpreadsheetWriter;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
@@ -83,5 +84,31 @@ class SpreadsheetWriterTest extends TestCase
 
         $this->assertStringNotContainsString('<f>', $sheet);
         $this->assertSame([$formula, '+SOMA(1;2)'], $this->readSpreadsheet($content, 'xlsx')[1]);
+    }
+
+    public function test_a_workbook_writes_each_sheet_in_order_with_its_name_and_column_widths(): void
+    {
+        $content = app(SpreadsheetWriter::class)->workbook([
+            new SpreadsheetSheet(['Nome', 'Valor'], [['Aluguel', 1500.0]], 'Modelo', [18.0, 18.0]),
+            new SpreadsheetSheet(['Coluna', 'Como preencher'], [['Nome', 'Nome da conta.'], [], ['=1+1']], 'Como preencher', [20.0, 100.0]),
+        ]);
+
+        $sheets = $this->readWorkbook($content);
+
+        $this->assertSame(['Modelo', 'Como preencher'], array_keys($sheets));
+        $this->assertSame([['Nome', 'Valor'], ['Aluguel', 1500]], $sheets['Modelo']);
+        $this->assertSame([['Coluna', 'Como preencher'], ['Nome', 'Nome da conta.'], ['=1+1']], $sheets['Como preencher']);
+
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $content);
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $second = (string) $zip->getFromName('xl/worksheets/sheet2.xml');
+        $zip->close();
+        unlink($path);
+
+        $this->assertStringContainsString('<col min="1" max="1" width="20" customWidth="true"/>', $second);
+        $this->assertStringContainsString('<col min="2" max="2" width="100" customWidth="true"/>', $second);
+        $this->assertStringNotContainsString('<f>', $second);
     }
 }

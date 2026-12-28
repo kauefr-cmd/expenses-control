@@ -29,6 +29,7 @@ The application is structured around a dedicated **Expenses** Filament panel, ac
 - **Overdue tracking** — a daily scheduled command marks pending expenses whose due day has passed as `overdue`.
 - **Due reminders by e-mail** — every morning, each user gets an e-mail listing their unpaid expenses due the next day, with the total. Sending e-mail (reminders and password reset) needs the `MAIL_*` settings in `.env` pointing to an SMTP service.
 - **Export to Excel or CSV** — the fixed expense, variable expense, and template lists download exactly what they show (filters and search applied) as `.xlsx`, with real numbers and dates, or as `.csv` with `;` and decimal commas, which Excel in Portuguese opens directly.
+- **Import from Excel or CSV** — variable expenses and templates can be loaded from a spreadsheet with the same columns as the export. The import window offers a template to download, with sample rows and a "Como preencher" sheet that explains what each column accepts. Amounts like `1.234,56` or `R$ 1234.56`, dates as `dd/mm/yyyy` or real Excel dates, and `3/10` installments, which create the remaining months, are understood; missing categories are created. If any row has an error, nothing is imported and every problem is listed by line.
 - **Lists filtered by period** — the fixed expense, variable expense, and budget lists start on the current month and year.
 - **Dashboard with filters** — filter the widgets by month and year:
     - **Stats Overview**: salary, fixed total, variable total, total spent, pending, overdue, paid, and remaining balance. Salary and spending cards show the change from the previous month (for example, "+12% em relação a abril"), green when it improved and red when it got worse.
@@ -176,7 +177,7 @@ app/
 ├── Providers/Filament/
 │   └── ExpensesPanelProvider.php
 ├── Services/                    # ExpenseSummaryService (aggregated queries)
-└── Spreadsheets/                # Excel/CSV writer and the columns of each list
+└── Spreadsheets/                # Excel/CSV reading and writing, and the importers
 database/migrations/             # Schema definitions
 routes/console.php               # Schedule
 tests/                           # Unit and Feature tests
