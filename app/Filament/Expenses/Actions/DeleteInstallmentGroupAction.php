@@ -5,6 +5,7 @@ namespace App\Filament\Expenses\Actions;
 use App\Models\VariableExpense;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\DB;
 
 class DeleteInstallmentGroupAction extends Action
 {
@@ -29,7 +30,10 @@ class DeleteInstallmentGroupAction extends Action
         $this->modalSubmitActionLabel('Excluir compra');
 
         $this->action(function (VariableExpense $record, DeleteInstallmentGroupAction $action): void {
-            $deleted = $record->installmentGroup()->delete();
+            $deleted = DB::transaction(fn (): int => $record->installmentGroup()
+                ->get()
+                ->each(fn (VariableExpense $installment): ?bool => $installment->delete())
+                ->count());
 
             $action->successNotificationTitle("Compra excluída: {$deleted} parcelas");
         });

@@ -3,6 +3,7 @@
 namespace App\Filament\Expenses\Resources\FixedExpenses\Tables;
 
 use App\Filament\Expenses\Actions\MarkAsPaidBulkAction;
+use App\Filament\Expenses\Actions\ReceiptAction;
 use App\Filament\Expenses\Actions\ToggleStatusAction;
 use App\Filament\Expenses\Support\ExpenseColumns;
 use App\Filament\Expenses\Support\ExpenseFilters;
@@ -65,6 +66,7 @@ class FixedExpensesTable
             ->filtersFormColumns(2)
             ->recordActions([
                 ToggleStatusAction::make(),
+                ReceiptAction::make(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

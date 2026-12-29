@@ -54,11 +54,13 @@ class VariableExpenseForm
                     ->required()
                     ->visibleOn('create'),
 
+                FormFields::receipt(),
+
                 Toggle::make('apply_to_other_installments')
                     ->label(fn (VariableExpense $record): string => $record->otherInstallments()->count() === 1
                         ? 'Aplicar também à outra parcela desta compra'
                         : 'Aplicar também às outras '.$record->otherInstallments()->count().' parcelas desta compra')
-                    ->helperText('Nome, valor, categoria, descrição e dia do vencimento. O mês, o ano e o status de cada parcela não mudam.')
+                    ->helperText('Nome, valor, categoria, descrição e dia do vencimento. O mês, o ano, o status e o comprovante de cada parcela não mudam.')
                     ->dehydrated(false)
                     ->visible(fn (string $operation, ?VariableExpense $record): bool => $operation === 'edit'
                         && (bool) $record?->otherInstallments()->exists())

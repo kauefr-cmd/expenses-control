@@ -10,6 +10,7 @@ use App\Filament\Expenses\Widgets\ExpensesByCategory;
 use App\Filament\Expenses\Widgets\MonthlyEvolution;
 use App\Filament\Expenses\Widgets\StatsOverview;
 use App\Filament\Expenses\Widgets\UpcomingExpenses;
+use App\Http\Controllers\ShowReceiptController;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -24,6 +25,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class ExpensesPanelProvider extends PanelProvider
@@ -57,6 +59,12 @@ class ExpensesPanelProvider extends PanelProvider
                 ExpensesByCategory::class,
                 MonthlyEvolution::class,
             ])
+            ->authenticatedRoutes(function (): void {
+                Route::get('receipts/{type}/{expense}/comprovante', ShowReceiptController::class)
+                    ->whereIn('type', array_keys(ShowReceiptController::MODELS))
+                    ->whereNumber('expense')
+                    ->name('receipts.show');
+            })
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

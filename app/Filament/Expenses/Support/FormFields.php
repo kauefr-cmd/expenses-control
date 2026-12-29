@@ -3,11 +3,17 @@
 namespace App\Filament\Expenses\Support;
 
 use App\Enums\ExpenseStatus;
+use App\Models\FixedExpense;
+use App\Models\VariableExpense;
+use App\Support\Receipts;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * Campos repetidos nos formulários do painel, com as mesmas regras de
@@ -83,6 +89,37 @@ final class FormFields
             ->displayFormat('d/m/Y')
             ->maxDate(fn (): string => today()->endOfDay()->toDateTimeString())
             ->visible(fn (Get $get): bool => self::isPaid($get('status')));
+    }
+
+    public static function receipt(): FileUpload
+    {
+        return FileUpload::make('receipt_path')
+            ->label('Comprovante de pagamento')
+            ->helperText(fn (FixedExpense|VariableExpense|null $record): string => $record?->hasReceipt()
+                ? 'Para trocar, remova este no X e escolha outro.'
+                : 'Opcional. Foto ou PDF, até 10 MB. Só você consegue abrir.')
+            ->extraInputAttributes(['data-allow-replace' => 'false'])
+            ->disk(Receipts::DISK)
+            ->visibility('private')
+            ->directory(fn (): string => Receipts::DIRECTORY.'/'.auth()->id())
+            ->acceptedFileTypes(array_values(Receipts::TYPES))
+            ->validationMessages(['mimetypes' => 'O comprovante precisa ser JPG, PNG, WebP ou PDF.'])
+            ->maxSize(Receipts::MAX_KILOBYTES)
+            ->automaticallyResizeImagesMode('contain')
+            ->automaticallyResizeImagesToWidth('1600')
+            ->automaticallyResizeImagesToHeight('1600')
+            ->automaticallyUpscaleImagesWhenResizing(false)
+            ->preventFilePathTampering()
+            ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => Str::ulid().'.'.Receipts::extension($file->getMimeType()))
+            ->getUploadedFileUsing(fn (string $file, FixedExpense|VariableExpense|null $record): ?array => $record === null || ! Receipts::disk()->exists($file) ? null : [
+                'name' => 'comprovante.'.pathinfo($file, PATHINFO_EXTENSION),
+                'size' => Receipts::disk()->size($file),
+                'type' => Receipts::mimeType($file),
+                'url' => $record->receiptUrl(),
+            ])
+            ->openable()
+            ->downloadable()
+            ->columnSpanFull();
     }
 
     private static function isPaid(mixed $status): bool

@@ -4,6 +4,7 @@ namespace App\Filament\Expenses\Resources\VariableExpenses\Tables;
 
 use App\Filament\Expenses\Actions\DeleteInstallmentGroupAction;
 use App\Filament\Expenses\Actions\MarkAsPaidBulkAction;
+use App\Filament\Expenses\Actions\ReceiptAction;
 use App\Filament\Expenses\Actions\ToggleStatusAction;
 use App\Filament\Expenses\Support\ExpenseColumns;
 use App\Filament\Expenses\Support\ExpenseFilters;
@@ -68,6 +69,7 @@ class VariableExpensesTable
             ->filtersFormColumns(2)
             ->recordActions([
                 ToggleStatusAction::make(),
+                ReceiptAction::make(),
                 EditAction::make(),
                 DeleteAction::make()
                     ->label(fn (VariableExpense $record): string => $record->installments > 1 ? 'Excluir parcela' : 'Excluir'),

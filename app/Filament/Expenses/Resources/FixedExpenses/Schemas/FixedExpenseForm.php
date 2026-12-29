@@ -29,6 +29,8 @@ class FixedExpenseForm
                 Toggle::make('active')
                     ->label('Ativo')
                     ->default(true),
+
+                FormFields::receipt(),
             ]);
     }
 }

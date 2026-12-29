@@ -28,6 +28,7 @@ class CreateVariableExpenseInstallments
 
                 $installment = VariableExpense::create([
                     ...$data,
+                    'receipt_path' => $first === null ? ($data['receipt_path'] ?? null) : null,
                     'installments' => $installments,
                     'current_installment' => $index + 1,
                     'installment_group_id' => $first?->getKey(),
