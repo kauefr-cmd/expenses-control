@@ -32,7 +32,6 @@ class GenerateMonthlyFixedExpensesTest extends TestCase
             'name' => 'Aluguel',
             'amount' => 1500.50,
             'due_day' => 10,
-            'status' => ExpenseStatus::Paid,
         ]);
 
         $created = $this->generate(DueMonthly::March, 2026);

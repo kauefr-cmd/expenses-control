@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Spreadsheets;
 
-use App\Enums\ExpenseStatus;
 use App\Models\Category;
 use App\Models\FixedExpenseTemplate;
 use App\Models\User;
@@ -61,7 +60,6 @@ class FixedExpenseTemplateImporterTest extends TestCase
                 ->map(fn (FixedExpenseTemplate $template): array => [$template->name, $template->category->name, $template->amount, $template->due_day, $template->active])
                 ->all(),
         );
-        $this->assertSame([ExpenseStatus::Pending], FixedExpenseTemplate::query()->pluck('status')->unique()->values()->all());
         $this->assertSame([$this->user->id], FixedExpenseTemplate::query()->pluck('user_id')->unique()->values()->all());
     }
 

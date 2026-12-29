@@ -54,7 +54,6 @@ class ExpensesSeeder extends Seeder
                 'due_day' => $t['due_day'],
                 'category_id' => $categories->firstWhere('name', $t['category'])->id,
                 'active' => true,
-                'status' => ExpenseStatus::Pending,
             ]);
         }
 

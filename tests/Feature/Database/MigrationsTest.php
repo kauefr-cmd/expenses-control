@@ -27,6 +27,7 @@ class MigrationsTest extends TestCase
 
         $this->assertTrue(Schema::hasColumns('fixed_expenses', ['fixed_expense_template_id', 'month', 'year', 'status']));
         $this->assertTrue(Schema::hasColumns('fixed_expenses', ['paid_at']));
+        $this->assertFalse(Schema::hasColumn('fixed_expense_templates', 'status'));
         $this->assertTrue(Schema::hasColumns('variable_expenses', ['installments', 'current_installment', 'installment_group_id', 'month', 'year', 'status', 'due_day', 'paid_at']));
     }
 }

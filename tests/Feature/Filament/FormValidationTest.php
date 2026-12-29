@@ -126,7 +126,6 @@ class FormValidationTest extends TestCase
             'amount' => '0.01',
             'category_id' => Category::factory()->create()->id,
             'due_day' => 31,
-            'status' => ExpenseStatus::Pending->value,
             'active' => true,
         ])->assertHasNoFormErrors();
 

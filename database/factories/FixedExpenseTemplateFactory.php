@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\ExpenseStatus;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,7 +17,6 @@ class FixedExpenseTemplateFactory extends Factory
             'category_id' => fn (array $attributes) => Category::factory()->state(['user_id' => $attributes['user_id']]),
             'due_day' => fake()->numberBetween(1, 28),
             'active' => true,
-            'status' => ExpenseStatus::Pending,
         ];
     }
 

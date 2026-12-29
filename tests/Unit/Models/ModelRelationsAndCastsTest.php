@@ -92,7 +92,6 @@ class ModelRelationsAndCastsTest extends TestCase
 
         $this->assertSame('50.00', $template->amount);
         $this->assertFalse($template->active);
-        $this->assertSame(ExpenseStatus::Pending, $template->status);
         $this->assertSame('5000.00', $budget->budget_amount);
         $this->assertSame(DueMonthly::May, $budget->month);
         $this->assertSame(2026, $budget->year);

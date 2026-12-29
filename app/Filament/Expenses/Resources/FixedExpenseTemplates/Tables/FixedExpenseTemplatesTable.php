@@ -37,11 +37,6 @@ class FixedExpenseTemplatesTable
                 IconColumn::make('active')
                     ->label('Ativo')
                     ->boolean(),
-
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->visibleFrom('md'),
             ])
             ->stackedOnMobile()
             ->filters([

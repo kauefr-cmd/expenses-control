@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\FixedExpenseTemplateResource;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\Pages\CreateFixedExpenseTemplate;
 use App\Filament\Expenses\Resources\FixedExpenseTemplates\Pages\EditFixedExpenseTemplate;
@@ -59,7 +58,6 @@ class FixedExpenseTemplateResourceTest extends TestCase
                 'category_id' => $category->id,
                 'due_day' => 8,
                 'active' => true,
-                'status' => ExpenseStatus::Pending->value,
             ])
             ->call('create')
             ->assertHasNoFormErrors();

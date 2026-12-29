@@ -5,11 +5,9 @@ namespace Tests\Feature\Filament;
 use App\Enums\DueMonthly;
 use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Resources\FixedExpenses\Pages\ListFixedExpenses;
-use App\Filament\Expenses\Resources\FixedExpenseTemplates\Pages\ListFixedExpenseTemplates;
 use App\Filament\Expenses\Resources\MonthlyBudgets\Pages\ListMonthlyBudgets;
 use App\Filament\Expenses\Resources\VariableExpenses\Pages\ListVariableExpenses;
 use App\Models\FixedExpense;
-use App\Models\FixedExpenseTemplate;
 use App\Models\MonthlyBudget;
 use App\Models\VariableExpense;
 use Illuminate\Database\Eloquent\Model;
@@ -80,15 +78,6 @@ class EnumColumnsTest extends TestCase
 
         Livewire::test(ListMonthlyBudgets::class)
             ->assertTableColumnFormattedStateSet('month', DueMonthly::current()->getLabel(), $budget);
-    }
-
-    public function test_template_status_column_uses_the_enum_label(): void
-    {
-        $template = FixedExpenseTemplate::factory()->create(['status' => ExpenseStatus::Paid]);
-
-        Livewire::test(ListFixedExpenseTemplates::class)
-            ->assertTableColumnStateSet('status', ExpenseStatus::Paid, $template)
-            ->assertTableColumnFormattedStateSet('status', 'Pago', $template);
     }
 
     /**

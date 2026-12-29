@@ -57,7 +57,6 @@ class MobileListsTest extends TestCase
                 'category.name' => 'md',
                 'due_day' => null,
                 'active' => null,
-                'status' => 'md',
             ]],
             'próximos vencimentos' => [UpcomingExpenses::class, [
                 'due_date' => null,

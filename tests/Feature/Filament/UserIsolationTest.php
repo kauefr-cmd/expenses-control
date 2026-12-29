@@ -127,7 +127,6 @@ class UserIsolationTest extends TestCase
                 'category_id' => $theirs->id,
                 'due_day' => 10,
                 'active' => true,
-                'status' => ExpenseStatus::Pending->value,
             ])
             ->call('create')
             ->assertHasFormErrors(['category_id']);

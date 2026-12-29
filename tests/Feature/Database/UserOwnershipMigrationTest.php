@@ -52,7 +52,7 @@ class UserOwnershipMigrationTest extends TestCase
 
         $templateId = DB::table('fixed_expense_templates')->insertGetId([
             'name' => 'Aluguel', 'amount' => 1500, 'due_day' => 10, 'category_id' => $categoryId,
-            'active' => true, 'status' => 'pending', ...$timestamps,
+            'active' => true, ...$timestamps,
         ]);
 
         DB::table('fixed_expenses')->insert([

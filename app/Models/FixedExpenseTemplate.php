@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\ExpenseStatus;
 use App\Models\Concerns\BelongsToUser;
 use App\Models\Contracts\CanBeInUse;
 use Database\Factories\FixedExpenseTemplateFactory;
@@ -20,7 +19,7 @@ class FixedExpenseTemplate extends Model implements CanBeInUse
 
     protected $fillable = [
         'user_id', 'name', 'amount', 'due_day',
-        'status', 'category_id', 'active',
+        'category_id', 'active',
     ];
 
     /**
@@ -31,7 +30,6 @@ class FixedExpenseTemplate extends Model implements CanBeInUse
         return [
             'amount' => 'decimal:2',
             'due_day' => 'integer',
-            'status' => ExpenseStatus::class,
             'active' => 'boolean',
         ];
     }

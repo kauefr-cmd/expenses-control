@@ -2,7 +2,6 @@
 
 namespace App\Spreadsheets\Imports;
 
-use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Support\FormFields;
 use App\Models\FixedExpenseTemplate;
 use App\Models\User;
@@ -69,7 +68,6 @@ class FixedExpenseTemplateImporter extends SpreadsheetImporter
                 'amount' => $record['amount'],
                 'due_day' => $record['due_day'],
                 'active' => $record['active'],
-                'status' => ExpenseStatus::Pending,
             ]);
             $key = self::duplicateKey($template);
 
