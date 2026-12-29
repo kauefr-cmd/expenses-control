@@ -19,7 +19,8 @@ final class ExpenseColumns
             ->label('Categoria')
             ->badge()
             ->color(fn (FixedExpense|VariableExpense|FixedExpenseTemplate $record): array => Color::hex($record->category->color))
-            ->searchable();
+            ->searchable()
+            ->visibleFrom('md');
     }
 
     public static function paidAt(): TextColumn
@@ -29,7 +30,8 @@ final class ExpenseColumns
             ->date('d/m/Y')
             ->placeholder('—')
             ->sortable()
-            ->toggleable();
+            ->toggleable()
+            ->visibleFrom('md');
     }
 
     public static function dueDate(): TextColumn

@@ -41,16 +41,20 @@ class FixedExpensesTable
 
                 IconColumn::make('active')
                     ->label('Ativo/Inativo')
-                    ->boolean(),
+                    ->boolean()
+                    ->visibleFrom('lg'),
 
                 TextColumn::make('month')
                     ->label('Mês')
-                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByPeriod($direction)),
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByPeriod($direction))
+                    ->visibleFrom('lg'),
 
                 TextColumn::make('status')
                     ->label('Status')
-                    ->badge(),
+                    ->badge()
+                    ->visibleFrom('md'),
             ])
+            ->stackedOnMobile()
             ->defaultSort(fn (Builder $query): Builder => $query->orderBy('due_day')->orderBy('name'))
             ->filters([
                 PeriodFilters::month(),

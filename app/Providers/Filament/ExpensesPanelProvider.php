@@ -17,6 +17,8 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -40,6 +42,7 @@ class ExpensesPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): View => view('filament.expenses.mobile-tables'))
             ->discoverResources(in: app_path('Filament/Expenses/Resources'), for: 'App\Filament\Expenses\Resources')
             ->discoverPages(in: app_path('Filament/Expenses/Pages'), for: 'App\Filament\Expenses\Pages')
             ->navigationGroups(NavigationGroup::class)

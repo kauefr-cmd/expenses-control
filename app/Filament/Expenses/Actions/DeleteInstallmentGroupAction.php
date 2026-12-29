@@ -18,7 +18,7 @@ class DeleteInstallmentGroupAction extends Action
         parent::setUp();
 
         $this->label('Excluir compra');
-        $this->icon(Heroicon::OutlinedTrash);
+        $this->icon(Heroicon::OutlinedArchiveBoxXMark);
         $this->color('danger');
 
         $this->visible(fn (VariableExpense $record): bool => $record->installments > 1);

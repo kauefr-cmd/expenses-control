@@ -11,6 +11,7 @@ use App\Filament\Expenses\Resources\VariableExpenses\VariableExpenseResource;
 use App\Models\Category;
 use App\Models\VariableExpense;
 use Filament\Actions\Testing\TestAction;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\Concerns\ActsAsPanelUser;
@@ -98,6 +99,7 @@ class InstallmentGroupTest extends TestCase
             ->assertActionHasLabel(TestAction::make('delete')->table($single), 'Excluir')
             ->assertActionVisible(TestAction::make('delete_installment_group')->table($installment))
             ->assertActionHasLabel(TestAction::make('delete_installment_group')->table($installment), 'Excluir compra')
+            ->assertActionHasIcon(TestAction::make('delete_installment_group')->table($installment), Heroicon::OutlinedArchiveBoxXMark)
             ->assertActionHasLabel(TestAction::make('delete')->table($installment), 'Excluir parcela');
     }
 

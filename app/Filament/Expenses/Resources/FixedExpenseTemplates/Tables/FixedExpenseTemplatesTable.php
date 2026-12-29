@@ -40,8 +40,10 @@ class FixedExpenseTemplatesTable
 
                 TextColumn::make('status')
                     ->label('Status')
-                    ->badge(),
+                    ->badge()
+                    ->visibleFrom('md'),
             ])
+            ->stackedOnMobile()
             ->filters([
                 //
             ])

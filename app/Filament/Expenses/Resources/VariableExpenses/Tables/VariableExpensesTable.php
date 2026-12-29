@@ -42,18 +42,22 @@ class VariableExpensesTable
 
                 TextColumn::make('month')
                     ->label('Mês')
-                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByPeriod($direction)),
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderByPeriod($direction))
+                    ->visibleFrom('lg'),
 
                 TextColumn::make('status')
                     ->label('Status')
-                    ->badge(),
+                    ->badge()
+                    ->visibleFrom('md'),
 
                 TextColumn::make('current_installment')
                     ->label('Parcela')
                     ->formatStateUsing(fn (int $state, VariableExpense $record): string => $record->installments > 1
                         ? "{$state}/{$record->installments}"
-                        : '-'),
+                        : '-')
+                    ->visibleFrom('md'),
             ])
+            ->stackedOnMobile()
             ->defaultSort(fn (Builder $query): Builder => $query->orderBy('due_day')->orderBy('name'))
             ->filters([
                 PeriodFilters::month(),

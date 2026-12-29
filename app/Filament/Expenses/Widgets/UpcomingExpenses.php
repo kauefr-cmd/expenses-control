@@ -43,7 +43,8 @@ class UpcomingExpenses extends TableWidget
                 TextColumn::make('category')
                     ->label('Categoria')
                     ->badge()
-                    ->color(fn (array $record): array => Color::hex($record['category_color'])),
+                    ->color(fn (array $record): array => Color::hex($record['category_color']))
+                    ->visibleFrom('md'),
 
                 TextColumn::make('amount')
                     ->label('Valor')
