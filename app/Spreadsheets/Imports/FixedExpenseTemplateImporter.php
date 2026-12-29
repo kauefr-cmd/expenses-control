@@ -6,8 +6,10 @@ use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Support\FormFields;
 use App\Models\FixedExpenseTemplate;
 use App\Models\User;
+use App\Spreadsheets\CellValue;
 use App\Spreadsheets\SpreadsheetColumn;
 use App\Spreadsheets\SpreadsheetRow;
+use Closure;
 
 class FixedExpenseTemplateImporter extends SpreadsheetImporter
 {
@@ -50,25 +52,53 @@ class FixedExpenseTemplateImporter extends SpreadsheetImporter
         ];
     }
 
-    protected function save(User $user, array $records, array $categoryIds): int
+    protected function save(User $user, array $records, Closure $categoryId, bool $importDuplicates): array
     {
+        $existing = $importDuplicates ? [] : FixedExpenseTemplate::query()
+            ->whereBelongsTo($user)
+            ->get()
+            ->countBy(fn (FixedExpenseTemplate $template): string => self::duplicateKey($template))
+            ->all();
+        $created = 0;
+        $skipped = [];
+
         foreach ($records as $record) {
-            FixedExpenseTemplate::query()->create([
+            $template = new FixedExpenseTemplate([
                 'user_id' => $user->id,
                 'name' => $record['name'],
-                'category_id' => $categoryIds[self::categoryKey($record['category'])],
                 'amount' => $record['amount'],
                 'due_day' => $record['due_day'],
                 'active' => $record['active'],
                 'status' => ExpenseStatus::Pending,
             ]);
+            $key = self::duplicateKey($template);
+
+            if (($existing[$key] ?? 0) > 0) {
+                $existing[$key]--;
+                $skipped[] = "{$template->name} (dia {$template->due_day})";
+
+                continue;
+            }
+
+            $template->category_id = $categoryId($record['category']);
+            $template->save();
+            $created++;
         }
 
-        return count($records);
+        return [$created, $skipped];
     }
 
     protected function recordsLabel(int $count): string
     {
-        return $count === 1 ? '1 gasto fixo importado' : "{$count} gastos fixos importados";
+        return match ($count) {
+            0 => 'Nenhum gasto fixo importado',
+            1 => '1 gasto fixo importado',
+            default => "{$count} gastos fixos importados",
+        };
+    }
+
+    private static function duplicateKey(FixedExpenseTemplate $template): string
+    {
+        return implode('|', [CellValue::normalized($template->name), $template->amount, $template->due_day]);
     }
 }

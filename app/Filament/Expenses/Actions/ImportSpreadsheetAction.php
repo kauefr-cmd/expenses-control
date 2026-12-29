@@ -2,6 +2,7 @@
 
 namespace App\Filament\Expenses\Actions;
 
+use App\Spreadsheets\ImportResult;
 use App\Spreadsheets\Imports\SpreadsheetImporter;
 use App\Spreadsheets\SpreadsheetColumn;
 use App\Spreadsheets\SpreadsheetFormat;
@@ -9,6 +10,7 @@ use App\Spreadsheets\SpreadsheetImportException;
 use App\Spreadsheets\SpreadsheetReader;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Callout;
 use Filament\Support\Icons\Heroicon;
@@ -18,7 +20,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ImportSpreadsheetAction extends Action
 {
-    private const SHOWN_ERRORS = 10;
+    private const SHOWN_LINES = 10;
 
     /** @var class-string<SpreadsheetImporter> */
     private string $importer;
@@ -94,6 +96,10 @@ class ImportSpreadsheetAction extends Action
                 ->rule('extensions:xlsx,csv')
                 ->validationMessages(['extensions' => 'O arquivo precisa ser .xlsx ou .csv.'])
                 ->required(),
+            Toggle::make('import_duplicates')
+                ->label('Importar também o que já existe')
+                ->helperText('Desligado, linhas com o mesmo nome, valor e vencimento de algo já cadastrado são puladas.')
+                ->default(false),
         ]);
 
         $this->action(function (array $data, HasTable $livewire): void {
@@ -105,6 +111,7 @@ class ImportSpreadsheetAction extends Action
                     auth()->user(),
                     $file->getRealPath(),
                     $file->getClientOriginalExtension(),
+                    (bool) ($data['import_duplicates'] ?? false),
                 );
             } catch (SpreadsheetImportException $exception) {
                 $this->notifyFailure($exception->errors);
@@ -116,12 +123,48 @@ class ImportSpreadsheetAction extends Action
 
             $livewire->resetTable();
 
-            Notification::make()
-                ->success()
-                ->title(app($this->importer)->summary($result))
-                ->body($this->afterImportHint)
-                ->send();
+            $this->notifyResult($result);
         });
+    }
+
+    private function notifyResult(ImportResult $result): void
+    {
+        $notification = Notification::make()->title(app($this->importer)->summary($result));
+        $hint = $result->records > 0 ? $this->afterImportHint : null;
+
+        if ($result->skipped === []) {
+            $notification->success()->body($hint)->send();
+
+            return;
+        }
+
+        $count = count($result->skipped);
+
+        $notification
+            ->warning()
+            ->body(implode('<br>', array_filter([
+                $count === 1 ? 'Já existia e não foi importado:' : "Já existiam e não foram importados ({$count}):",
+                ...$this->shownLines($result->skipped, 'E mais 1.', 'E mais %d.'),
+                $hint,
+            ])))
+            ->persistent()
+            ->send();
+    }
+
+    /**
+     * @param  list<string>  $lines
+     * @return list<string>
+     */
+    private function shownLines(array $lines, string $oneMore, string $manyMore): array
+    {
+        $shown = array_map(e(...), array_slice($lines, 0, self::SHOWN_LINES));
+        $hidden = count($lines) - count($shown);
+
+        if ($hidden > 0) {
+            $shown[] = $hidden === 1 ? $oneMore : sprintf($manyMore, $hidden);
+        }
+
+        return $shown;
     }
 
     private function columnsDescription(): string
@@ -141,17 +184,10 @@ class ImportSpreadsheetAction extends Action
      */
     private function notifyFailure(array $errors): void
     {
-        $lines = array_map(e(...), array_slice($errors, 0, self::SHOWN_ERRORS));
-        $hidden = count($errors) - count($lines);
-
-        if ($hidden > 0) {
-            $lines[] = $hidden === 1 ? 'E mais 1 erro.' : "E mais {$hidden} erros.";
-        }
-
         Notification::make()
             ->danger()
             ->title('Nada foi importado')
-            ->body(implode('<br>', $lines))
+            ->body(implode('<br>', $this->shownLines($errors, 'E mais 1 erro.', 'E mais %d erros.')))
             ->persistent()
             ->send();
     }

@@ -19,6 +19,7 @@ use OpenSpout\Common\Entity\Cell\FormulaCell;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -40,13 +41,13 @@ class VariableExpenseImporterTest extends TestCase
         $this->actingAs($this->user);
     }
 
-    private function import(string $content, string $extension = 'csv'): ImportResult
+    private function import(string $content, string $extension = 'csv', bool $importDuplicates = false): ImportResult
     {
         $path = tempnam(sys_get_temp_dir(), 'importacao');
         file_put_contents($path, $content);
 
         try {
-            return app(VariableExpenseImporter::class)->import($this->user, $path, $extension);
+            return app(VariableExpenseImporter::class)->import($this->user, $path, $extension, $importDuplicates);
         } finally {
             unlink($path);
         }
@@ -170,6 +171,77 @@ class VariableExpenseImporterTest extends TestCase
             [[1, 'July'], [2, 'August'], [3, 'September']],
             $groups->last()->map(fn (VariableExpense $expense): array => [$expense->current_installment, $expense->month->value])->all(),
         );
+    }
+
+    public function test_importing_the_same_file_twice_skips_what_already_exists(): void
+    {
+        $file = implode("\n", [
+            self::HEADER,
+            'Mercado;Alimentação;450,90;25/05/2026;;;;',
+            'Notebook;Eletrônicos;350;31/05/2026;;;2/3;',
+        ]);
+
+        $this->import($file);
+        $result = $this->import($file);
+
+        $this->assertEquals(new ImportResult(0, 0, ['Mercado (25/05/2026)', 'Notebook (31/05/2026)', 'Notebook (30/06/2026)']), $result);
+        $this->assertSame(3, VariableExpense::query()->count());
+
+        $this->assertSame(3, $this->import($file, importDuplicates: true)->records);
+        $this->assertSame(6, VariableExpense::query()->count());
+    }
+
+    public function test_duplicates_match_by_name_amount_due_date_and_installment(): void
+    {
+        $this->import(self::HEADER."\nMercado;Alimentação;450,90;31/05/2026;;;;");
+        VariableExpense::query()->sole()->update(['month' => DueMonthly::June]);
+
+        $result = $this->import(implode("\n", [
+            self::HEADER,
+            'MERCADO;Categoria nova;450,90;30/06/2026;Pago;;;',
+            'Mercado;Alimentação;450,91;30/06/2026;;;;',
+            'Mercado;Alimentação;450,90;29/06/2026;;;;',
+            'Mercado;Alimentação;450,90;30/06/2026;;;1/2;',
+        ]));
+
+        $this->assertEquals(new ImportResult(4, 0, ['MERCADO (30/06/2026)']), $result);
+        $this->assertFalse(Category::query()->where('name', 'Categoria nova')->exists());
+    }
+
+    public function test_equal_rows_are_only_skipped_as_many_times_as_they_exist(): void
+    {
+        $row = 'Uber;Transporte;20;25/05/2026;;;;';
+
+        $this->assertSame(2, $this->import(implode("\n", [self::HEADER, $row, $row]))->records);
+
+        $result = $this->import(implode("\n", [self::HEADER, $row, $row, $row]));
+
+        $this->assertSame([1, 2], [$result->records, count($result->skipped)]);
+    }
+
+    #[TestWith([1])]
+    #[TestWith([2])]
+    public function test_a_missing_installment_goes_back_to_its_purchase(int $missing): void
+    {
+        $file = self::HEADER."\nNotebook;Eletrônicos;350;25/05/2026;;;1/3;";
+
+        $this->import($file);
+        $group = $this->expense('Notebook')->installment_group_id;
+        $this->expense('Notebook', $missing)->delete();
+
+        $this->assertSame(1, $this->import($file)->records);
+        $this->assertSame($group, $this->expense('Notebook', $missing)->installment_group_id);
+    }
+
+    public function test_expenses_of_other_users_do_not_count_as_duplicates(): void
+    {
+        $file = self::HEADER."\nMercado;Alimentação;450,90;25/05/2026;;;;";
+        $this->import($file);
+
+        $this->user = User::factory()->create();
+        $this->actingAs($this->user);
+
+        $this->assertEquals(new ImportResult(1, 1), $this->import($file));
     }
 
     public function test_any_error_cancels_the_whole_import_and_lists_every_problem(): void

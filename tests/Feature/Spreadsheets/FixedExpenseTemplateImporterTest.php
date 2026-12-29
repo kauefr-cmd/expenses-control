@@ -72,6 +72,17 @@ class FixedExpenseTemplateImporterTest extends TestCase
         $this->assertSame(15, FixedExpenseTemplate::query()->sole()->due_day);
     }
 
+    public function test_templates_that_already_exist_are_skipped(): void
+    {
+        $header = "Nome;Categoria;Valor;Dia do vencimento\n";
+        $this->import("{$header}Aluguel;Moradia;1500;5");
+
+        $result = $this->import("{$header}aluguel;Moradia;1.500,00;5\nAluguel;Moradia;1600;5");
+
+        $this->assertEquals(new ImportResult(1, 0, ['aluguel (dia 5)']), $result);
+        $this->assertSame(2, FixedExpenseTemplate::query()->count());
+    }
+
     public function test_invalid_rows_cancel_everything(): void
     {
         try {

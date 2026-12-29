@@ -13,6 +13,7 @@ use App\Spreadsheets\SpreadsheetReader;
 use App\Spreadsheets\SpreadsheetRow;
 use App\Spreadsheets\SpreadsheetSheet;
 use App\Spreadsheets\SpreadsheetWriter;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 abstract class SpreadsheetImporter
@@ -32,6 +33,7 @@ abstract class SpreadsheetImporter
         'As colunas podem ficar em qualquer ordem, e colunas a mais são ignoradas.',
         'Também dá para importar um arquivo .csv com as mesmas colunas, separado por ponto e vírgula ou vírgula.',
         'Se alguma linha tiver erro, nada é importado e o site mostra a linha e a coluna de cada problema.',
+        'O que já estiver cadastrado com o mesmo nome, valor e vencimento é pulado, a não ser que você peça para importar mesmo assim.',
     ];
 
     public function __construct(
@@ -56,13 +58,14 @@ abstract class SpreadsheetImporter
 
     /**
      * @param  list<array<string, mixed>>  $records
-     * @param  array<string, int>  $categoryIds
+     * @param  Closure(string): int  $categoryId
+     * @return array{int, list<string>}
      */
-    abstract protected function save(User $user, array $records, array $categoryIds): int;
+    abstract protected function save(User $user, array $records, Closure $categoryId, bool $importDuplicates): array;
 
     abstract protected function recordsLabel(int $count): string;
 
-    public function import(User $user, string $path, string $extension): ImportResult
+    public function import(User $user, string $path, string $extension, bool $importDuplicates = false): ImportResult
     {
         $rows = $this->reader->read($path, $extension, $this->columns());
         $records = array_map(fn (SpreadsheetRow $row): array => $this->parse($row), $rows);
@@ -72,13 +75,14 @@ abstract class SpreadsheetImporter
             throw new SpreadsheetImportException($errors);
         }
 
-        return DB::transaction(function () use ($user, $records): ImportResult {
+        return DB::transaction(function () use ($user, $records, $importDuplicates): ImportResult {
             $categoriesBefore = Category::query()->whereBelongsTo($user)->count();
-            $categoryIds = $this->categoryIds($user, array_column($records, 'category'));
+            [$created, $skipped] = $this->save($user, $records, $this->categoryResolver($user), $importDuplicates);
 
             return new ImportResult(
-                $this->save($user, $records, $categoryIds),
+                $created,
                 Category::query()->whereBelongsTo($user)->count() - $categoriesBefore,
+                $skipped,
             );
         });
     }
@@ -128,10 +132,9 @@ abstract class SpreadsheetImporter
     }
 
     /**
-     * @param  list<string>  $names
-     * @return array<string, int>
+     * @return Closure(string): int
      */
-    private function categoryIds(User $user, array $names): array
+    private function categoryResolver(User $user): Closure
     {
         $ids = Category::query()
             ->whereBelongsTo($user)
@@ -141,16 +144,12 @@ abstract class SpreadsheetImporter
             ->mapWithKeys(fn (Category $category): array => [self::categoryKey($category->name) => $category->id])
             ->all();
 
-        foreach ($names as $name) {
-            $key = self::categoryKey($name);
-
-            $ids[$key] ??= Category::query()->create([
+        return function (string $name) use (&$ids, $user): int {
+            return $ids[self::categoryKey($name)] ??= Category::query()->create([
                 'user_id' => $user->id,
                 'name' => $name,
                 'color' => CategoryColors::forIndex(Category::query()->whereBelongsTo($user)->count()),
             ])->id;
-        }
-
-        return $ids;
+        };
     }
 }

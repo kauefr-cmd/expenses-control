@@ -81,6 +81,34 @@ class ImportSpreadsheetTest extends TestCase
         $this->assertUploadedSpreadsheetWasDeleted();
     }
 
+    public function test_existing_expenses_are_skipped_and_listed_unless_asked_otherwise(): void
+    {
+        $file = fn (): UploadedFile => $this->csv(
+            'Nome;Categoria;Valor;Vencimento',
+            '<b>Mercado</b>;Alimentação;450,90;25/05/2026',
+        );
+
+        Livewire::test(ListVariableExpenses::class)
+            ->callAction('import_spreadsheet', data: ['file' => $file()])
+            ->assertNotified('1 conta importada e 1 categoria criada')
+            ->callAction('import_spreadsheet', data: ['file' => $file()])
+            ->assertNotified(
+                Notification::make()
+                    ->warning()
+                    ->title('Nenhuma conta importada')
+                    ->body('Já existia e não foi importado:<br>&lt;b&gt;Mercado&lt;/b&gt; (25/05/2026)')
+                    ->persistent(),
+            );
+
+        $this->assertSame(1, VariableExpense::query()->count());
+
+        Livewire::test(ListVariableExpenses::class)
+            ->callAction('import_spreadsheet', data: ['file' => $file(), 'import_duplicates' => true])
+            ->assertNotified('1 conta importada');
+
+        $this->assertSame(2, VariableExpense::query()->count());
+    }
+
     public function test_only_the_first_errors_are_shown(): void
     {
         $rows = array_fill(0, 12, 'Luz;Casa;abc;25/05/2026');

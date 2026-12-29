@@ -7,9 +7,11 @@ use App\Enums\ExpenseStatus;
 use App\Filament\Expenses\Support\FormFields;
 use App\Models\User;
 use App\Models\VariableExpense;
+use App\Spreadsheets\CellValue;
 use App\Spreadsheets\SpreadsheetColumn;
 use App\Spreadsheets\SpreadsheetImportException;
 use App\Spreadsheets\SpreadsheetRow;
+use Closure;
 
 class VariableExpenseImporter extends SpreadsheetImporter
 {
@@ -110,29 +112,39 @@ class VariableExpenseImporter extends SpreadsheetImporter
         ];
     }
 
-    protected function save(User $user, array $records, array $categoryIds): int
+    protected function save(User $user, array $records, Closure $categoryId, bool $importDuplicates): array
     {
         $purchases = $this->purchases($records);
-        $created = array_sum(array_map(fn (array $purchase): int => $purchase['total'] - $purchase['from'] + 1, $purchases));
+        $total = array_sum(array_map(fn (array $purchase): int => $purchase['total'] - $purchase['from'] + 1, $purchases));
 
-        if ($created > self::MAX_CREATED) {
+        if ($total > self::MAX_CREATED) {
             throw new SpreadsheetImportException([
-                'A planilha geraria '.number_format($created, 0, ',', '.').' contas com as parcelas; o limite é '.number_format(self::MAX_CREATED, 0, ',', '.').' por importação.',
+                'A planilha geraria '.number_format($total, 0, ',', '.').' contas com as parcelas; o limite é '.number_format(self::MAX_CREATED, 0, ',', '.').' por importação.',
             ]);
         }
 
+        $existing = $importDuplicates ? [] : VariableExpense::query()
+            ->whereBelongsTo($user)
+            ->orderBy('id')
+            ->get()
+            ->groupBy(fn (VariableExpense $expense): string => self::duplicateKey($expense))
+            ->map->all()
+            ->all();
+        $created = 0;
+        $skipped = [];
+
         foreach ($purchases as $purchase) {
-            $first = null;
+            $groupId = null;
+            $missing = [];
 
             for ($number = $purchase['from']; $number <= $purchase['total']; $number++) {
                 $record = $purchase['rows'][$number] ?? null;
                 $base = $record ?? $purchase['rows'][$purchase['from']];
                 $period = $purchase['period'] + $number - $purchase['from'];
 
-                $expense = VariableExpense::query()->create([
+                $expense = new VariableExpense([
                     'user_id' => $user->id,
                     'name' => $base['name'],
-                    'category_id' => $categoryIds[self::categoryKey($base['category'])],
                     'amount' => $base['amount'],
                     'due_day' => $base['due_day'],
                     'description' => $base['description'],
@@ -142,22 +154,54 @@ class VariableExpenseImporter extends SpreadsheetImporter
                     'paid_at' => $record['paid_at'] ?? null,
                     'installments' => $purchase['total'],
                     'current_installment' => $number,
-                    'installment_group_id' => $first?->id,
                 ]);
+                $key = self::duplicateKey($expense);
 
-                if ($first === null) {
-                    $expense->update(['installment_group_id' => $expense->id]);
-                    $first = $expense;
+                if (! empty($existing[$key])) {
+                    $duplicate = array_shift($existing[$key]);
+                    $groupId ??= $duplicate->installment_group_id;
+                    $skipped[] = "{$expense->name} ({$expense->dueDate()->format('d/m/Y')})";
+
+                    continue;
+                }
+
+                $missing[] = [$expense, $base['category']];
+            }
+
+            foreach ($missing as [$expense, $category]) {
+                $expense->category_id = $categoryId($category);
+                $expense->installment_group_id = $groupId;
+                $expense->save();
+                $created++;
+
+                if ($groupId === null) {
+                    $groupId = $expense->id;
+                    $expense->update(['installment_group_id' => $groupId]);
                 }
             }
         }
 
-        return $created;
+        return [$created, $skipped];
     }
 
     protected function recordsLabel(int $count): string
     {
-        return $count === 1 ? '1 conta importada' : "{$count} contas importadas";
+        return match ($count) {
+            0 => 'Nenhuma conta importada',
+            1 => '1 conta importada',
+            default => "{$count} contas importadas",
+        };
+    }
+
+    private static function duplicateKey(VariableExpense $expense): string
+    {
+        return implode('|', [
+            CellValue::normalized($expense->name),
+            $expense->amount,
+            $expense->dueDate()->toDateString(),
+            $expense->current_installment,
+            $expense->installments,
+        ]);
     }
 
     /**
